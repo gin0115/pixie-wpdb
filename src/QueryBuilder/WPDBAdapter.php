@@ -431,7 +431,7 @@ class WPDBAdapter
         // Limit
         $limit = isset($statements['limit']) ? 'LIMIT ' . $statements['limit'] : '';
 
-        $sqlArray = ['DELETE FROM', $table, $whereCriteria];
+        $sqlArray = ['DELETE FROM', $table, $whereCriteria, $limit];
         $sql      = $this->concatenateQuery($sqlArray);
         $bindings = $whereBindings;
 
@@ -591,20 +591,6 @@ class WPDBAdapter
                             ' %s AND %s ',
                             $this->getType($value[0]),
                             $this->getType($value[1])
-                        );
-
-                        // Maybe cast the values bindings.
-                        $value[0] = $this->getValue($value[0]);
-                        $value[1] = $this->getValue($value[1]);
-
-                        // Parse any raws.
-                        $value = array_map(
-                            function ($value) {
-                                return $value instanceof Raw
-                                ? $this->parseRaw($value)
-                                : $value;
-                            },
-                            $value
                         );
                         break;
                     default:

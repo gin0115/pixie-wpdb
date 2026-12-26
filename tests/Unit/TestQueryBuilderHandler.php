@@ -228,9 +228,34 @@ class TestQueryBuilderHandler extends WP_UnitTestCase
             ->get();
 
         $this->assertEquals(
-            "SELECT * FROM foo INNER JOIN foo.id ON bar.id = foo.id",
+            "SELECT * FROM foo INNER JOIN bar ON bar.id = foo.id",
             $this->wpdb->usage_log['get_results'][0]['query']
         );
+    }
+
+    /** @testdox When using joinUsing with a table prefix, the prefix should be added once to each table. */
+    public function testJoinUsingWithPrefix(): void
+    {
+        $this->queryBuilderProvider('pr_')
+            ->table('foo')
+            ->joinUsing('bar', 'id')
+            ->get();
+
+        $this->assertEquals(
+            "SELECT * FROM pr_foo INNER JOIN pr_bar ON pr_bar.id = pr_foo.id",
+            $this->wpdb->usage_log['get_results'][0]['query']
+        );
+    }
+
+    /** @testdox A limit set on a delete query should be used, so only that many rows are deleted. */
+    public function testDeleteUsesLimit(): void
+    {
+        $query = $this->queryBuilderProvider()
+            ->table('foo')
+            ->limit(5)
+            ->getQuery('delete');
+
+        $this->assertEquals('DELETE FROM foo LIMIT 5', trim($query->getSql()));
     }
 
     /** @testdox When attempting to use joinUsing, a base table must be defined or an exception will be thrown */

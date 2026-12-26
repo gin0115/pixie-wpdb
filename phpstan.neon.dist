@@ -9,6 +9,8 @@ parameters:
     # not runtime guarantees, so defensive is_string()/is_object() guards must
     # stay. Don't treat PHPDoc types as certain when narrowing.
     treatPhpDocTypesAsCertain: false
+    # Some ignores only apply to certain WordPress versions.
+    reportUnmatchedIgnoredErrors: false
     inferPrivatePropertyTypeFromConstructor: true
     paths:
         - %currentWorkingDirectory%/src/

@@ -840,9 +840,9 @@ class QueryBuilderHandler implements HasConnection
             }
 
             // Treat each array as a single table, to retain order added
-            $field       = is_numeric($field)
-                ? $field = $alias // If single colum
-                : $field = [$field => $alias]; // Has alias
+            $field = is_numeric($field)
+                ? $alias // If single colum
+                : [$field => $alias]; // Has alias
 
             $field = $this->addTablePrefix($field);
             $this->addStatement('selects', $field);
@@ -897,7 +897,7 @@ class QueryBuilderHandler implements HasConnection
                 $type  = $defaultDirection;
             }
 
-            if ($this->jsonHandler->isJsonSelector($field)) {
+            if (is_string($field) && $this->jsonHandler->isJsonSelector($field)) {
                 $field = $this->jsonHandler->extractAndUnquoteFromJsonSelector($field);
             }
 
@@ -1468,15 +1468,13 @@ class QueryBuilderHandler implements HasConnection
         }
         $baseTable = end($this->statements['tables']);
 
-        // Potentialy cast key from JSON
-        if ($this->jsonHandler->isJsonSelector($key)) {
-            $key = $this->jsonHandler->extractAndUnquoteFromJsonSelector($key);
+        // The base table is already prefixed and join() will add it again.
+        $prefix = (string) $this->tablePrefix;
+        if (is_string($baseTable) && '' !== $prefix && 0 === strpos($baseTable, $prefix)) {
+            $baseTable = substr($baseTable, strlen($prefix));
         }
 
-        $remoteKey = $table = $this->addTablePrefix("{$table}.{$key}", true);
-        $localKey  = $table = $this->addTablePrefix("{$baseTable}.{$key}", true);
-
-        return $this->join($table, $remoteKey, '=', $localKey, $type);
+        return $this->join($table, "{$table}.{$key}", '=', "{$baseTable}.{$key}", $type);
     }
 
     /**
