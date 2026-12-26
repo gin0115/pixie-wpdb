@@ -21,14 +21,9 @@ use Pixie\QueryBuilder\WPDBAdapter;
 
 class JoinConditionHandler
 {
-    /**
-     * @var WPDBAdapter
-     */
-    protected $adapter;
-
-    public function __construct(WPDBAdapter $adapter)
-    {
-        $this->adapter = $adapter;
+    public function __construct(
+        protected WPDBAdapter $adapter,
+    ) {
     }
 
     /**
@@ -68,10 +63,8 @@ class JoinConditionHandler
 
     /**
      * Resolves a join table (string, Raw, or aliased array) to SQL.
-     *
-     * @param mixed $table
      */
-    protected function resolveTable($table): string
+    protected function resolveTable(mixed $table): string
     {
         if (is_array($table)) {
             // Supports both ['table', 'alias'] (indexed) and the
@@ -85,14 +78,14 @@ class JoinConditionHandler
                 $alias     = $table[1];
             }
 
-            $mainTable  = $this->adapter->stringifyValue($this->adapter->wrapSanitizer($realTable));
-            $aliasTable = $this->adapter->stringifyValue($this->adapter->wrapSanitizer($alias));
+            $mainTable  = $this->adapter->stringifyValue($this->adapter->sanitizer()->wrap($realTable));
+            $aliasTable = $this->adapter->stringifyValue($this->adapter->sanitizer()->wrap($alias));
 
             return $mainTable . ' AS ' . $aliasTable;
         }
 
         return $table instanceof Raw
             ? $this->adapter->parseRaw($table)
-            : (string) $this->adapter->stringifyValue($this->adapter->wrapSanitizer($table));
+            : (string) $this->adapter->stringifyValue($this->adapter->sanitizer()->wrap($table));
     }
 }

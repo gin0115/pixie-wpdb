@@ -19,14 +19,9 @@ use Pixie\QueryBuilder\WPDBAdapter;
 
 class SelectConditionHandler
 {
-    /**
-     * @var WPDBAdapter
-     */
-    protected $adapter;
-
-    public function __construct(WPDBAdapter $adapter)
-    {
-        $this->adapter = $adapter;
+    public function __construct(
+        protected WPDBAdapter $adapter,
+    ) {
     }
 
     /**

@@ -47,44 +47,25 @@ class Event
     public const ANY_TABLE = ':any';
 
     /**
-     * The event name, e.g. Event::BEFORE_SELECT.
-     *
-     * @var string
-     */
-    protected $name;
-
-    /**
      * The table the event is bound to, or ':any'.
-     *
-     * @var string
      */
-    protected $table;
-
-    /**
-     * The handler invoked when the event fires.
-     *
-     * @var Closure
-     */
-    protected $action;
+    protected string $table;
 
     /**
      * @param string      $name   the event name
      * @param string|null $table  the table to bind to (null/':any' for any table)
      * @param Closure     $action the handler to run
      */
-    public function __construct(string $name, ?string $table, Closure $action)
-    {
-        $this->name   = $name;
+    public function __construct(
+        protected string $name,
+        ?string $table,
+        protected Closure $action,
+    ) {
         $this->table  = $table ?? self::ANY_TABLE;
-        $this->action = $action;
     }
 
     /**
      * Lazy static constructor for an event of any name.
-     *
-     * @param string      $name
-     * @param string|null $table
-     * @param Closure     $action
      */
     public static function on(string $name, ?string $table, Closure $action): self
     {

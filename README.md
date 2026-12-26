@@ -15,21 +15,61 @@ An expressive, query builder for WordPRess it can also be referred as a Database
 > **Pixie WPDB** is an adaption of `pixie` originally written by [usmanhalalit](https://github.com/usmanhalalit). [Pixie](https://github.com/usmanhalalit/pixie) is no longer under active development.
 
 # Features
-* [Fluent API](https://github.com/gin0115/pixie-wpdb/wiki/Query%20Methods)
-* [Nested Queries](https://github.com/gin0115/pixie-wpdb/wiki/Sub%20&%20Nested%20Queries)
-* [Multiple Connections](https://github.com/gin0115/pixie-wpdb/wiki/Home#setup-connection)
-* [Sub Queries](https://github.com/gin0115/pixie-wpdb/wiki/Sub%20&%20Nested%20Queries)
-* [JSON Support](https://github.com/gin0115/pixie-wpdb/wiki/Json%20Methods)
-* [Model Hydration](https://github.com/gin0115/pixie-wpdb/wiki/Result%20Hydration)
-* [Custom Alias Facade](https://github.com/gin0115/pixie-wpdb/wiki/Home#connection-alias)
-* [Raw SQL Expressions](https://github.com/gin0115/pixie-wpdb/wiki/Bindings%20&%20Raw%20Expressions)
-* [Value Type Binding](https://github.com/gin0115/pixie-wpdb/wiki/Bindings%20&%20Raw%20Expressions)
-* [Transaction Support](https://github.com/gin0115/pixie-wpdb/wiki/Transactions)
-* [Query Events](https://github.com/gin0115/pixie-wpdb/wiki/Query%20Events)
+* [Fluent API](https://perique.info/lib/Pixie_WPDB/Query_Methods)
+* [Nested Queries](https://perique.info/lib/Pixie_WPDB/Sub_and_Nested_Queries)
+* [Multiple Connections](https://perique.info/lib/Pixie_WPDB/Setup#setup-connection)
+* [Sub Queries](https://perique.info/lib/Pixie_WPDB/Sub_and_Nested_Queries)
+* [JSON Support](https://perique.info/lib/Pixie_WPDB/Json_Methods)
+* [Model Hydration](https://perique.info/lib/Pixie_WPDB/Result_Hydration)
+* [Custom Alias Facade](https://perique.info/lib/Pixie_WPDB/Setup#connection-alias)
+* [Raw SQL Expressions](https://perique.info/lib/Pixie_WPDB/Bindings_and_Raw_Expressions)
+* [Value Type Binding](https://perique.info/lib/Pixie_WPDB/Bindings_and_Raw_Expressions)
+* [Transaction Support](https://perique.info/lib/Pixie_WPDB/Transactions)
+* [Query Events](https://perique.info/lib/Pixie_WPDB/Query_Events)
 
 ```php
 $thing = QB::table('someTable')->where('something','=', 'something else')->first();
 ```
+
+## New in v1.0
+
+* **Quick reads**: `value()`, `pluck()`, `exists()` and `doesntExist()`.
+* **Large results**: `chunk()`, `chunkById()`, `each()`, `lazy()` and `cursor()`.
+* **Pages**: `paginate()`, `simplePaginate()` and `forPage()`.
+* **Counters**: `increment()` and `decrement()`.
+* **Combining queries**: `union()`, `unionAll()`, `fromSub()`, `joinSub()`, `leftJoinSub()`, `rightJoinSub()` and `insertUsing()`.
+* **Conditions**: `whereColumn()`, `whereExists()`, `whereNotBetween()`, `whereLike()`, `whereAny()`, `whereAll()`, `whereFullText()`, `whereTime()` and `whereRaw()`, each with its `or` version.
+* **OR dates**: `orWhereDate()`, `orWhereDay()`, `orWhereMonth()` and `orWhereYear()`.
+* **JSON conditions**: `whereJsonContains()`, `whereJsonDoesntContain()` and `whereJsonLength()`.
+* **Having**: `havingBetween()`, `havingNull()`, `havingNotNull()` and `havingRaw()`.
+* **Ordering**: `latest()`, `oldest()`, `inRandomOrder()` and `reorder()`.
+* **Tables and locks**: `truncate()`, `lockForUpdate()` and `sharedLock()`.
+* **Debugging**: `toSql()`, `toRawSql()`, `dump()` and `dd()`.
+
+```php
+// Who has spent the most this year?
+$totals = $qb->table('orders')
+    ->select(['customer_id', 'SUM(total)' => 'spent'])
+    ->whereYear('created_at', 2026)
+    ->groupBy('customer_id');
+
+$page = $qb->table('customers')
+    ->joinSub($totals, 'totals', 'totals.customer_id', '=', 'customers.id')
+    ->whereLike('customers.email', '%@example.com')
+    ->orderBy('totals.spent', 'DESC')
+    ->paginate(20);
+
+// Change every matching row, 500 at a time.
+$qb->table('customers')->whereNull('checked_at')->chunkById(500, function (array $customers): void {
+    // ...
+});
+```
+
+### Upgrading from v0.2
+
+* `WPDBAdapter::wrapSanitizer()` has been removed, use `WPDBAdapter::sanitizer()->wrap()`.
+* Parameters, returns and properties now have native types. Classes that extend Pixie's must match them.
+* `where('column', null)` is now `IS NULL`, and `where('column', '!=', null)` is `IS NOT NULL`. Both used to create an invalid query.
 
 ## New in v0.2
 
@@ -135,7 +175,7 @@ $config = [
 ];
 ```
 
-> [More details on the config](https://github.com/gin0115/pixie-wpdb/wiki#connection-config)
+> [More details on the config](https://perique.info/lib/Pixie_WPDB/Setup#connection-config)
 
 ## Connection Alias
 
@@ -185,6 +225,7 @@ A few features have been inspired by the [Pecee-pixie](https://github.com/skippe
 
 
 ## Changelog
+* 1.0.0 - Adds the missing Laravel query builder methods, listed in [New in v1.0](#new-in-v10). Uses native types throughout. `where()` with a `null` value checks for `NULL`. JSON selectors work in nested conditions, null checks and date conditions. Fixed the static loader, which could not be used without Composer. Removed `WPDBAdapter::wrapSanitizer()`.
 * 0.2.2 - Fixes values being bound to the wrong placeholder when `whereNull()`, `whereNotNull()` or a raw condition came before another condition, which could make `update()` and `delete()` change the wrong rows. Raw expressions now keep their operator and value in `having()` and nested conditions, and their bindings in `update()`. Whitespace inside raw values is no longer altered.
 * 0.2.1 - Fixed `delete()` ignoring `limit()` and deleting every matching row. Fixed `joinUsing()`, which joined to the key instead of the table and added the table prefix more than once. Minimum PHP version is now 8.2. Tested against WP 6.9, 7.0, 7.1 & 7.2.
 * 0.2.0 - v0.2 refinements: opt-in throw on WPDB error (`THROW_ON_ERROR`), table aliases via `['table' => 'alias']` for selection and joins, Eloquent-style `when()`, JSON Support Phase 2 (portable `JSON_*` modification expressions + `orderByJson` cast-to-type), sanitiser relocated to a `Sanitizer` class, statements & events as value objects, query builders uncoupled into self-contained condition handlers. Toolchain updated to WordPress 6.9, PHP floor 8.0, PHPUnit ^8||^9, PHPStan ^2. No breaking API changes.
