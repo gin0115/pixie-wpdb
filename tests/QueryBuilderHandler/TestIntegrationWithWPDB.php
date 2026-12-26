@@ -22,7 +22,6 @@ use Pixie\Tests\Logable_WPDB;
 use Pixie\Tests\Fixtures\ModelForMockFoo;
 use Pixie\QueryBuilder\QueryBuilderHandler;
 use Pixie\Tests\Fixtures\ModelWithMagicSetter;
-use PinkCrab\FunctionConstructors\GeneralFunctions as Func;
 
 class TestIntegrationWithWPDB extends WP_UnitTestCase
 {
@@ -799,7 +798,6 @@ class TestIntegrationWithWPDB extends WP_UnitTestCase
     /** @testdox It should be possible to create a query with multiple joins */
     public function testMultipleJoins(): void
     {
-
         $this->wpdb->insert('mock_foo', ['string' => 'Primary', 'number' => 4], ['%s', '%d']);
         $this->wpdb->insert('mock_foo', ['string' => 'Secondary', 'number' => 2], ['%s', '%d']);
         $this->wpdb->insert('mock_foo', ['string' => 'Third', 'number' => 3], ['%s', '%d']);
@@ -834,8 +832,8 @@ class TestIntegrationWithWPDB extends WP_UnitTestCase
         // Expecting 4 results for each JSON row
         $results = $query->get();
         $this->assertCount(4, $results);
-        $this->assertCount(2, array_filter($results, Func\propertyEquals('fruit', 'Raspberry')));
-        $this->assertCount(1, array_filter($results, Func\propertyEquals('fruit', 'Apple')));
-        $this->assertCount(1, array_filter($results, Func\propertyEquals('fruit', 'Banana')));
+        $this->assertCount(2, array_keys(array_column($results, 'fruit'), 'Raspberry', true));
+        $this->assertCount(1, array_keys(array_column($results, 'fruit'), 'Apple', true));
+        $this->assertCount(1, array_keys(array_column($results, 'fruit'), 'Banana', true));
     }
 }
