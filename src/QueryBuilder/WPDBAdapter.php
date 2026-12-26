@@ -344,7 +344,7 @@ class WPDBAdapter
             }
 
             if ($value instanceof Raw) {
-                $statement .= $this->stringifyValue($this->wrapSanitizer($key)) . '=' . $value . ',';
+                $statement .= $this->stringifyValue($this->wrapSanitizer($key)) . '=' . $this->parseRaw($value) . ',';
             } elseif ($isBindings) {
                 $statement .= $this->stringifyValue($this->wrapSanitizer($key)) . sprintf('=%s,', $value->getType());
                 $bindings[] = $value->getValue();
@@ -556,6 +556,11 @@ class WPDBAdapter
             $key   = $statement['key'];
             $value = $statement['value'];
 
+            // Any bindings on a Raw key belong to that key alone.
+            if ($key instanceof Raw) {
+                $key = $this->parseRaw($key);
+            }
+
             // If the value is a Raw Binding, cast to raw
             if ($value instanceof Binding && Binding::RAW === $value->getType()) {
                 /**
@@ -580,18 +585,25 @@ class WPDBAdapter
                 $bindings = array_merge($bindings, $queryObject->getBindings());
                 // Append the sql we get from the nestedCriteria object
                 $criteria .= $statement['joiner'] . ' (' . $queryObject->getSql() . ') ';
+            } elseif (is_null($value) && in_array($statement['operator'], [null, ''], true)) {
+                // The key is a complete expression (IS NULL, raw), there is nothing to bind.
+                $criteria .= $statement['joiner'] . ' ' . $key . ' ';
             } elseif (is_array($value)) {
                 // where_in or between like query
                 $criteria .= $statement['joiner'] . ' ' . $key . ' ' . $statement['operator'];
 
                 switch ($statement['operator']) {
                     case 'BETWEEN':
-                        $bindings = array_merge($bindings, $statement['value']);
-                        $criteria .= sprintf(
-                            ' %s AND %s ',
-                            $this->getType($value[0]),
-                            $this->getType($value[1])
-                        );
+                        $range = [];
+                        foreach ($value as $limit) {
+                            if ($this->getValue($limit) instanceof Raw) {
+                                $range[] = $this->parseRaw($this->getValue($limit));
+                                continue;
+                            }
+                            $range[]    = $this->getType($limit);
+                            $bindings[] = $this->getValue($limit);
+                        }
+                        $criteria .= sprintf(' %s AND %s ', $range[0], $range[1]);
                         break;
                     default:
                         $valuePlaceholder = '';
@@ -625,9 +637,6 @@ class WPDBAdapter
                     // We are not binding values, lets sanitize then
                     $value = $this->stringifyValue($this->wrapSanitizer($value)) ?? '';
                     $criteria .= $statement['joiner'] . ' ' . $key . ' ' . $statement['operator'] . ' ' . $value . ' ';
-                } elseif ($statement['key'] instanceof Raw) {
-                    $criteria .= $statement['joiner'] . ' ' . $key . ' ';
-                    $bindings = array_merge($bindings, $statement['key']->getBindings());
                 } else {
                     // For wheres
                     $bindings[] = $this->getValue($value);
