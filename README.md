@@ -1,7 +1,10 @@
 # Pixie WPDB Query Builder for WordPress
 
 [![GitHub issues](https://img.shields.io/github/release/gin0115/pixie-wpdb)](https://github.com/gin0115/pixie-wpdb/releases)
-![](https://github.com/gin0115/pixie-wpdb/workflows/GitHub_CI/badge.svg " ")
+[![WP6.9 [PHP8.2-8.4] Tests](https://github.com/gin0115/pixie-wpdb/actions/workflows/WP_6_9.yaml/badge.svg)](https://github.com/gin0115/pixie-wpdb/actions/workflows/WP_6_9.yaml)
+[![WP7.0 [PHP8.2-8.4] Tests](https://github.com/gin0115/pixie-wpdb/actions/workflows/WP_7_0.yaml/badge.svg)](https://github.com/gin0115/pixie-wpdb/actions/workflows/WP_7_0.yaml)
+[![WP7.1 [PHP8.2-8.4] Tests](https://github.com/gin0115/pixie-wpdb/actions/workflows/WP_7_1.yaml/badge.svg)](https://github.com/gin0115/pixie-wpdb/actions/workflows/WP_7_1.yaml)
+[![WP7.2 [PHP8.2-8.4] Tests](https://github.com/gin0115/pixie-wpdb/actions/workflows/WP_7_2.yaml/badge.svg)](https://github.com/gin0115/pixie-wpdb/actions/workflows/WP_7_2.yaml)
 [![codecov](https://codecov.io/gh/gin0115/pixie-wpdb/branch/master/graph/badge.svg?token=4yEceIaSFP)](https://codecov.io/gh/gin0115/pixie-wpdb)
 [![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/gin0115/pixie-wpdb/badges/quality-score.png?b=master)](https://scrutinizer-ci.com/g/gin0115/pixie-wpdb/?branch=master)
 [![GitHub issues](https://img.shields.io/github/issues/gin0115/pixie-wpdb)](https://github.com/gin0115/pixie-wpdb/issues)
@@ -58,8 +61,8 @@ Internally the v0.2 work also relocated identifier sanitisation into a `Sanitize
 
 ## Perquisites
 
-* WordPress 5.7+ (tested up to 6.9)
-* PHP 8.0+
+* WordPress 5.7+ (tested on 6.9, 7.0, 7.1 & 7.2)
+* PHP 8.2+
 * MySql 5.7+ or MariaDB 10.2+
 * Composer (optional)
 
@@ -182,6 +185,7 @@ A few features have been inspired by the [Pecee-pixie](https://github.com/skippe
 
 
 ## Changelog
+* 0.2.1 - Fixed `delete()` ignoring `limit()` and deleting every matching row. Fixed `joinUsing()`, which joined to the key instead of the table and added the table prefix more than once. Minimum PHP version is now 8.2. Tested against WP 6.9, 7.0, 7.1 & 7.2.
 * 0.2.0 - v0.2 refinements: opt-in throw on WPDB error (`THROW_ON_ERROR`), table aliases via `['table' => 'alias']` for selection and joins, Eloquent-style `when()`, JSON Support Phase 2 (portable `JSON_*` modification expressions + `orderByJson` cast-to-type), sanitiser relocated to a `Sanitizer` class, statements & events as value objects, query builders uncoupled into self-contained condition handlers. Toolchain updated to WordPress 6.9, PHP floor 8.0, PHPUnit ^8||^9, PHPStan ^2. No breaking API changes.
 * 0.0.3 - More improvements to the `updateOrInsert()` method.
 * 0.0.2 - Improvements to the `updateOrInsert()` method
