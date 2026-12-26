@@ -23,17 +23,10 @@ class JsonQueryBuilder extends QueryBuilderHandler
      * @param  string|Raw          $column   The database column which holds the JSON value
      * @param  string|Raw|string[] $nodes    The json key/index to search
      * @param  string|mixed|null   $operator Can be used as value, if 3rd arg not passed
-     * @param  mixed|null          $value
-     *
-     * @return static
      */
-    public function whereJson($column, $nodes, $operator = null, $value = null): self
+    public function whereJson(string|Raw $column, string|Raw|array $nodes, mixed $operator = null, mixed $value = null): static
     {
-        // If two params are given then assume operator is =
-        if (3 === func_num_args()) {
-            $value    = $operator;
-            $operator = '=';
-        }
+        [$operator, $value] = 3 === func_num_args() ? ['=', $operator] : [$operator, $value];
 
         return $this->whereJsonHandler($column, $nodes, $operator, $value, 'AND');
     }
@@ -42,17 +35,10 @@ class JsonQueryBuilder extends QueryBuilderHandler
      * @param  string|Raw          $column   The database column which holds the JSON value
      * @param  string|Raw|string[] $nodes    The json key/index to search
      * @param  string|mixed|null   $operator Can be used as value, if 3rd arg not passed
-     * @param  mixed|null          $value
-     *
-     * @return static
      */
-    public function whereNotJson($column, $nodes, $operator = null, $value = null): self
+    public function whereNotJson(string|Raw $column, string|Raw|array $nodes, mixed $operator = null, mixed $value = null): static
     {
-        // If two params are given then assume operator is =
-        if (3 === func_num_args()) {
-            $value    = $operator;
-            $operator = '=';
-        }
+        [$operator, $value] = 3 === func_num_args() ? ['=', $operator] : [$operator, $value];
 
         return $this->whereJsonHandler($column, $nodes, $operator, $value, 'AND NOT');
     }
@@ -61,17 +47,10 @@ class JsonQueryBuilder extends QueryBuilderHandler
      * @param  string|Raw          $column   The database column which holds the JSON value
      * @param  string|Raw|string[] $nodes    The json key/index to search
      * @param  string|mixed|null   $operator Can be used as value, if 3rd arg not passed
-     * @param  mixed|null          $value
-     *
-     * @return static
      */
-    public function orWhereJson($column, $nodes, $operator = null, $value = null): self
+    public function orWhereJson(string|Raw $column, string|Raw|array $nodes, mixed $operator = null, mixed $value = null): static
     {
-        // If two params are given then assume operator is =
-        if (3 === func_num_args()) {
-            $value    = $operator;
-            $operator = '=';
-        }
+        [$operator, $value] = 3 === func_num_args() ? ['=', $operator] : [$operator, $value];
 
         return $this->whereJsonHandler($column, $nodes, $operator, $value, 'OR');
     }
@@ -80,17 +59,10 @@ class JsonQueryBuilder extends QueryBuilderHandler
      * @param  string|Raw          $column   The database column which holds the JSON value
      * @param  string|Raw|string[] $nodes    The json key/index to search
      * @param  string|mixed|null   $operator Can be used as value, if 3rd arg not passed
-     * @param  mixed|null          $value
-     *
-     * @return static
      */
-    public function orWhereNotJson($column, $nodes, $operator = null, $value = null): self
+    public function orWhereNotJson(string|Raw $column, string|Raw|array $nodes, mixed $operator = null, mixed $value = null): static
     {
-        // If two params are given then assume operator is =
-        if (3 === func_num_args()) {
-            $value    = $operator;
-            $operator = '=';
-        }
+        [$operator, $value] = 3 === func_num_args() ? ['=', $operator] : [$operator, $value];
 
         return $this->whereJsonHandler($column, $nodes, $operator, $value, 'OR NOT');
     }
@@ -99,10 +71,8 @@ class JsonQueryBuilder extends QueryBuilderHandler
      * @param  string|Raw          $column The database column which holds the JSON value
      * @param  string|Raw|string[] $nodes  The json key/index to search
      * @param  mixed[]             $values
-     *
-     * @return static
      */
-    public function whereInJson($column, $nodes, $values): self
+    public function whereInJson(string|Raw $column, string|Raw|array $nodes, array $values): static
     {
         return $this->whereJsonHandler($column, $nodes, 'IN', $values, 'AND');
     }
@@ -111,10 +81,8 @@ class JsonQueryBuilder extends QueryBuilderHandler
      * @param  string|Raw          $column The database column which holds the JSON value
      * @param  string|Raw|string[] $nodes  The json key/index to search
      * @param  mixed[]             $values
-     *
-     * @return static
      */
-    public function whereNotInJson($column, $nodes, $values): self
+    public function whereNotInJson(string|Raw $column, string|Raw|array $nodes, array $values): static
     {
         return $this->whereJsonHandler($column, $nodes, 'NOT IN', $values, 'AND');
     }
@@ -123,10 +91,8 @@ class JsonQueryBuilder extends QueryBuilderHandler
      * @param  string|Raw          $column The database column which holds the JSON value
      * @param  string|Raw|string[] $nodes  The json key/index to search
      * @param  mixed[]             $values
-     *
-     * @return static
      */
-    public function orWhereInJson($column, $nodes, $values): self
+    public function orWhereInJson(string|Raw $column, string|Raw|array $nodes, array $values): static
     {
         return $this->whereJsonHandler($column, $nodes, 'IN', $values, 'OR');
     }
@@ -135,36 +101,24 @@ class JsonQueryBuilder extends QueryBuilderHandler
      * @param  string|Raw          $column The database column which holds the JSON value
      * @param  string|Raw|string[] $nodes  The json key/index to search
      * @param  mixed[]             $values
-     *
-     * @return static
      */
-    public function orWhereNotInJson($column, $nodes, $values): self
+    public function orWhereNotInJson(string|Raw $column, string|Raw|array $nodes, array $values): static
     {
         return $this->whereJsonHandler($column, $nodes, 'NOT IN', $values, 'OR');
     }
 
     /**
-     * @param string|Raw          $column
      * @param string|Raw|string[] $nodes     The json key/index to search
-     * @param mixed               $valueFrom
-     * @param mixed               $valueTo
-     *
-     * @return static
      */
-    public function whereBetweenJson($column, $nodes, $valueFrom, $valueTo): self
+    public function whereBetweenJson(string|Raw $column, string|Raw|array $nodes, mixed $valueFrom, mixed $valueTo): static
     {
         return $this->whereJsonHandler($column, $nodes, 'BETWEEN', [$valueFrom, $valueTo], 'AND');
     }
 
     /**
-     * @param string|Raw          $column
      * @param string|Raw|string[] $nodes     The json key/index to search
-     * @param mixed               $valueFrom
-     * @param mixed               $valueTo
-     *
-     * @return static
      */
-    public function orWhereBetweenJson($column, $nodes, $valueFrom, $valueTo): self
+    public function orWhereBetweenJson(string|Raw $column, string|Raw|array $nodes, mixed $valueFrom, mixed $valueTo): static
     {
         return $this->whereJsonHandler($column, $nodes, 'BETWEEN', [$valueFrom, $valueTo], 'OR');
     }
@@ -173,17 +127,10 @@ class JsonQueryBuilder extends QueryBuilderHandler
      * @param  string|Raw          $column   The database column which holds the JSON value
      * @param  string|Raw|string[] $nodes    The json key/index to search
      * @param  string|mixed|null   $operator Can be used as value, if 3rd arg not passed
-     * @param  mixed|null          $value
-     *
-     * @return static
      */
-    public function whereDayJson($column, $nodes, $operator = null, $value = null): self
+    public function whereDayJson(string|Raw $column, string|Raw|array $nodes, mixed $operator = null, mixed $value = null): static
     {
-        // If two params are given then assume operator is =
-        if (3 === func_num_args()) {
-            $value    = $operator;
-            $operator = '=';
-        }
+        [$operator, $value] = 3 === func_num_args() ? ['=', $operator] : [$operator, $value];
 
         return $this->whereFunctionCallJsonHandler($column, $nodes, 'DAY', $operator, $value);
     }
@@ -192,17 +139,10 @@ class JsonQueryBuilder extends QueryBuilderHandler
      * @param  string|Raw          $column   The database column which holds the JSON value
      * @param  string|Raw|string[] $nodes    The json key/index to search
      * @param  string|mixed|null   $operator Can be used as value, if 3rd arg not passed
-     * @param  mixed|null          $value
-     *
-     * @return static
      */
-    public function whereMonthJson($column, $nodes, $operator = null, $value = null): self
+    public function whereMonthJson(string|Raw $column, string|Raw|array $nodes, mixed $operator = null, mixed $value = null): static
     {
-        // If two params are given then assume operator is =
-        if (3 === func_num_args()) {
-            $value    = $operator;
-            $operator = '=';
-        }
+        [$operator, $value] = 3 === func_num_args() ? ['=', $operator] : [$operator, $value];
 
         return $this->whereFunctionCallJsonHandler($column, $nodes, 'MONTH', $operator, $value);
     }
@@ -211,17 +151,10 @@ class JsonQueryBuilder extends QueryBuilderHandler
      * @param  string|Raw          $column   The database column which holds the JSON value
      * @param  string|Raw|string[] $nodes    The json key/index to search
      * @param  string|mixed|null   $operator Can be used as value, if 3rd arg not passed
-     * @param  mixed|null          $value
-     *
-     * @return static
      */
-    public function whereYearJson($column, $nodes, $operator = null, $value = null): self
+    public function whereYearJson(string|Raw $column, string|Raw|array $nodes, mixed $operator = null, mixed $value = null): static
     {
-        // If two params are given then assume operator is =
-        if (3 === func_num_args()) {
-            $value    = $operator;
-            $operator = '=';
-        }
+        [$operator, $value] = 3 === func_num_args() ? ['=', $operator] : [$operator, $value];
 
         return $this->whereFunctionCallJsonHandler($column, $nodes, 'YEAR', $operator, $value);
     }
@@ -230,17 +163,10 @@ class JsonQueryBuilder extends QueryBuilderHandler
      * @param  string|Raw          $column   The database column which holds the JSON value
      * @param  string|Raw|string[] $nodes    The json key/index to search
      * @param  string|mixed|null   $operator Can be used as value, if 3rd arg not passed
-     * @param  mixed|null          $value
-     *
-     * @return static
      */
-    public function whereDateJson($column, $nodes, $operator = null, $value = null): self
+    public function whereDateJson(string|Raw $column, string|Raw|array $nodes, mixed $operator = null, mixed $value = null): static
     {
-        // If two params are given then assume operator is =
-        if (3 === func_num_args()) {
-            $value    = $operator;
-            $operator = '=';
-        }
+        [$operator, $value] = 3 === func_num_args() ? ['=', $operator] : [$operator, $value];
 
         return $this->whereFunctionCallJsonHandler($column, $nodes, 'DATE', $operator, $value);
     }
@@ -248,15 +174,10 @@ class JsonQueryBuilder extends QueryBuilderHandler
     /**
      * Maps a function call for a JSON where condition
      *
-     * @param  string|Raw          $column
      * @param  string|Raw|string[] $nodes
-     * @param  string              $function
      * @param  string|mixed|null   $operator Can be used as value, if 3rd arg not passed
-     * @param  mixed|null          $value
-     *
-     * @return static
      */
-    protected function whereFunctionCallJsonHandler($column, $nodes, $function, $operator, $value): self
+    protected function whereFunctionCallJsonHandler(string|Raw $column, string|Raw|array $nodes, string $function, mixed $operator, mixed $value): static
     {
         // Handle potential raw values.
         if ($column instanceof Raw) {
@@ -278,12 +199,8 @@ class JsonQueryBuilder extends QueryBuilderHandler
      * @param  string|Raw          $column   The database column which holds the JSON value
      * @param  string|Raw|string[] $nodes    The json key/index to search
      * @param  string|mixed|null   $operator Can be used as value, if 3rd arg not passed
-     * @param  mixed|null          $value
-     * @param  string              $joiner
-     *
-     * @return static
      */
-    protected function whereJsonHandler($column, $nodes, $operator = null, $value = null, string $joiner = 'AND'): self
+    protected function whereJsonHandler(string|Raw $column, string|Raw|array $nodes, mixed $operator = null, mixed $value = null, string $joiner = 'AND'): static
     {
         // Handle potential raw values.
         if ($column instanceof Raw) {
@@ -302,25 +219,19 @@ class JsonQueryBuilder extends QueryBuilderHandler
     }
 
     /**
-     * @param string|Raw               $table
-     * @param string|Raw               $leftColumn
+     * @param string|array<int|string, string>|Raw $table
      * @param string|Raw|string[]|null $leftNodes   The json key/index to search
-     * @param string                   $operator
-     * @param string|Raw               $rightColumn
      * @param string|Raw|string[]|null $rightNodes
-     * @param string                   $type
-     *
-     * @return static
      */
     public function joinJson(
-        $table,
-        $leftColumn,
-        $leftNodes,
+        string|array|Raw $table,
+        string|Raw $leftColumn,
+        string|Raw|array|null $leftNodes,
         string $operator,
-        $rightColumn,
-        $rightNodes,
-        $type = 'inner',
-    ): self {
+        string|Raw $rightColumn,
+        string|Raw|array|null $rightNodes,
+        string $type = 'inner'
+    ): static {
         // Convert key if json
         if (null !== $rightNodes) {
             $rightColumn = $this->jsonHandler->jsonExpressionFactory()->extractAndUnquote($rightColumn, $rightNodes);
@@ -335,23 +246,18 @@ class JsonQueryBuilder extends QueryBuilderHandler
     }
 
     /**
-     * @param string|Raw               $table
-     * @param string|Raw               $leftColumn
+     * @param string|array<int|string, string>|Raw $table
      * @param string|Raw|string[]|null $leftNodes   The json key/index to search
-     * @param string                   $operator
-     * @param string|Raw               $rightColumn
      * @param string|Raw|string[]|null $rightNodes
-     *
-     * @return static
      */
     public function leftJoinJson(
-        $table,
-        $leftColumn,
-        $leftNodes,
+        string|array|Raw $table,
+        string|Raw $leftColumn,
+        string|Raw|array|null $leftNodes,
         string $operator,
-        $rightColumn,
-        $rightNodes,
-    ): self {
+        string|Raw $rightColumn,
+        string|Raw|array|null $rightNodes
+    ): static {
         return $this->joinJson(
             $table,
             $leftColumn,
@@ -364,23 +270,18 @@ class JsonQueryBuilder extends QueryBuilderHandler
     }
 
     /**
-     * @param string|Raw               $table
-     * @param string|Raw               $leftColumn
+     * @param string|array<int|string, string>|Raw $table
      * @param string|Raw|string[]|null $leftNodes   The json key/index to search
-     * @param string                   $operator
-     * @param string|Raw               $rightColumn
      * @param string|Raw|string[]|null $rightNodes
-     *
-     * @return static
      */
     public function rightJoinJson(
-        $table,
-        $leftColumn,
-        $leftNodes,
+        string|array|Raw $table,
+        string|Raw $leftColumn,
+        string|Raw|array|null $leftNodes,
         string $operator,
-        $rightColumn,
-        $rightNodes,
-    ): self {
+        string|Raw $rightColumn,
+        string|Raw|array|null $rightNodes
+    ): static {
         return $this->joinJson(
             $table,
             $leftColumn,
@@ -393,23 +294,18 @@ class JsonQueryBuilder extends QueryBuilderHandler
     }
 
     /**
-     * @param string|Raw               $table
-     * @param string|Raw               $leftColumn
+     * @param string|array<int|string, string>|Raw $table
      * @param string|Raw|string[]|null $leftNodes   The json key/index to search
-     * @param string                   $operator
-     * @param string|Raw               $rightColumn
      * @param string|Raw|string[]|null $rightNodes
-     *
-     * @return static
      */
     public function outerJoinJson(
-        $table,
-        $leftColumn,
-        $leftNodes,
+        string|array|Raw $table,
+        string|Raw $leftColumn,
+        string|Raw|array|null $leftNodes,
         string $operator,
-        $rightColumn,
-        $rightNodes,
-    ): self {
+        string|Raw $rightColumn,
+        string|Raw|array|null $rightNodes
+    ): static {
         return $this->joinJson(
             $table,
             $leftColumn,
@@ -422,23 +318,18 @@ class JsonQueryBuilder extends QueryBuilderHandler
     }
 
     /**
-     * @param string|Raw               $table
-     * @param string|Raw               $leftColumn
+     * @param string|array<int|string, string>|Raw $table
      * @param string|Raw|string[]|null $leftNodes   The json key/index to search
-     * @param string                   $operator
-     * @param string|Raw               $rightColumn
      * @param string|Raw|string[]|null $rightNodes
-     *
-     * @return static
      */
     public function crossJoinJson(
-        $table,
-        $leftColumn,
-        $leftNodes,
+        string|array|Raw $table,
+        string|Raw $leftColumn,
+        string|Raw|array|null $leftNodes,
         string $operator,
-        $rightColumn,
-        $rightNodes,
-    ): self {
+        string|Raw $rightColumn,
+        string|Raw|array|null $rightNodes
+    ): static {
         return $this->joinJson(
             $table,
             $leftColumn,
@@ -456,10 +347,8 @@ class JsonQueryBuilder extends QueryBuilderHandler
      * @param  string|Raw          $column The database column which holds the JSON value
      * @param  string|Raw|string[] $nodes  The json key/index to search
      * @param  string|null         $alias  The alias used to define the value in results, if not defined will use json_{$nodes}
-     *
-     * @return static
      */
-    public function selectJson($column, $nodes, ?string $alias = null): self
+    public function selectJson(string|Raw $column, string|Raw|array $nodes, ?string $alias = null): static
     {
         // Handle potential raw values.
         if ($column instanceof Raw) {

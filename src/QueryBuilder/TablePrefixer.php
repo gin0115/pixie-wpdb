@@ -19,7 +19,7 @@ trait TablePrefixer
      *
      * @return mixed|mixed[]
      */
-    public function addTablePrefix($values, bool $tableFieldMix = true)
+    public function addTablePrefix(array|string|int|float|bool|Raw|Closure $values, bool $tableFieldMix = true): mixed
     {
         if (is_null($this->getTablePrefix())) {
             return $values;
@@ -71,8 +71,6 @@ trait TablePrefixer
 
     /**
      * Returns the table prefix if defined in connection
-     *
-     * @return string|null
      */
     protected function getTablePrefix(): ?string
     {

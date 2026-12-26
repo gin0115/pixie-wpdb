@@ -23,28 +23,13 @@ use function ucfirst;
 class Hydrator
 {
     /**
-     * The model to hydrate
-     *
-     * @var class-string<T>
-     */
-    protected $model;
-
-    /**
-     * The arguments used to create the new instance.
-     *
-     * @var array<string|int, mixed>
-     */
-    protected $constructorArgs;
-
-    /**
-     *
      * @param class-string<T>          $model
      * @param array<string|int, mixed> $constructorArgs
      */
-    public function __construct(string $model = stdClass::class, array $constructorArgs = [])
-    {
-        $this->model           = $model;
-        $this->constructorArgs = $constructorArgs;
+    public function __construct(
+        protected string $model = stdClass::class,
+        protected array $constructorArgs = [],
+    ) {
     }
 
     /**
@@ -66,7 +51,7 @@ class Hydrator
      *
      * @return T
      */
-    public function from($source)
+    public function from(mixed $source): object
     {
         switch (true) {
             case is_array($source):
@@ -87,7 +72,7 @@ class Hydrator
      *
      * @return T
      */
-    protected function fromArray(array $source)
+    protected function fromArray(array $source): object
     {
         $model = $this->newInstance();
         foreach ($source as $key => $value) {
@@ -100,11 +85,9 @@ class Hydrator
     /**
      * Maps a model from an Object of data
      *
-     * @param object $source
-     *
      * @return T
      */
-    protected function fromObject($source)
+    protected function fromObject(object $source): object
     {
         $vars = get_object_vars($source);
 
@@ -116,7 +99,7 @@ class Hydrator
      *
      * @return T
      */
-    protected function newInstance()
+    protected function newInstance(): object
     {
         $class = $this->model;
         try {
@@ -137,12 +120,10 @@ class Hydrator
      * Sets a property to the current model
      *
      * @param T      $model
-     * @param string $property
-     * @param mixed  $value
      *
      * @return T
      */
-    protected function setProperty($model, string $property, $value)
+    protected function setProperty(object $model, string $property, mixed $value): object
     {
         $property = $this->normaliseProperty($property);
 
@@ -172,10 +153,6 @@ class Hydrator
 
     /**
      * Normalises a property
-     *
-     * @param string $property
-     *
-     * @return string
      */
     protected function normaliseProperty(string $property): string
     {
@@ -186,11 +163,6 @@ class Hydrator
 
     /**
      * Generates a generic setter method using either underscore [set_property()] or PSR2 style [setProperty()]
-     *
-     * @param string $property
-     * @param bool   $underscore
-     *
-     * @return string
      */
     protected function generateSetterMethod(string $property, bool $underscore = false): string
     {

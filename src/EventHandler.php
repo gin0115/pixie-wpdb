@@ -13,12 +13,12 @@ class EventHandler
      *
      * @var array<string, array<string, Event>>
      */
-    protected $events = [];
+    protected array $events = [];
 
     /**
      * @var string[]
      */
-    protected $firedEvents = [];
+    protected array $firedEvents = [];
 
     /**
      * Returns the registered event handlers as closures, keyed by table then
@@ -26,7 +26,7 @@ class EventHandler
      *
      * @return array<string, array<string, Closure>>
      */
-    public function getEvents()
+    public function getEvents(): array
     {
         $events = [];
         foreach ($this->events as $table => $tableEvents) {
@@ -50,13 +50,7 @@ class EventHandler
         return $this->events;
     }
 
-    /**
-     * @param string     $event
-     * @param string|Raw $table
-     *
-     * @return Closure|null
-     */
-    public function getEvent(string $event, $table = ':any'): ?Closure
+    public function getEvent(string $event, string|Raw $table = ':any'): ?Closure
     {
         if ($table instanceof Raw) {
             return null;
@@ -69,46 +63,23 @@ class EventHandler
 
     /**
      * Register an event from an Event object (#50).
-     *
-     * @param Event $event
-     *
-     * @return void
      */
     public function register(Event $event): void
     {
         $this->events[$event->getTable()][$event->getName()] = $event;
     }
 
-    /**
-     * @param string      $event
-     * @param string|null $table
-     * @param Closure     $action
-     *
-     * @return void
-     */
-    public function registerEvent(string $event, ?string $table, Closure $action)
+    public function registerEvent(string $event, ?string $table, Closure $action): void
     {
         $this->register(new Event($event, $table, $action));
     }
 
-    /**
-     * @param string $event
-     * @param string $table
-     *
-     * @return void
-     */
-    public function removeEvent($event, $table = ':any')
+    public function removeEvent(string $event, string $table = ':any'): void
     {
         unset($this->events[$table][$event]);
     }
 
-    /**
-     * @param QueryBuilderHandler $queryBuilder
-     * @param string              $event
-     *
-     * @return mixed
-     */
-    public function fireEvents(QueryBuilderHandler $queryBuilder, string $event)
+    public function fireEvents(QueryBuilderHandler $queryBuilder, string $event): mixed
     {
         $statements = $queryBuilder->getStatements();
         $tables     = $statements['tables'] ?? [];
@@ -135,5 +106,7 @@ class EventHandler
                 }
             }
         }
+
+        return null;
     }
 }

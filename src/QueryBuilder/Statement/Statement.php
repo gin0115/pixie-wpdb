@@ -33,12 +33,9 @@ abstract class Statement implements ArrayAccess, IteratorAggregate
      *
      * @var array<array-key, mixed>
      */
-    protected $data = [];
+    protected array $data = [];
 
-    /**
-     * @param mixed $offset
-     */
-    public function offsetExists($offset): bool
+    public function offsetExists(mixed $offset): bool
     {
         return isset($this->data[$offset]);
     }
@@ -54,11 +51,7 @@ abstract class Statement implements ArrayAccess, IteratorAggregate
         return $this->data[$offset] ?? null;
     }
 
-    /**
-     * @param mixed $offset
-     * @param mixed $value
-     */
-    public function offsetSet($offset, $value): void
+    public function offsetSet(mixed $offset, mixed $value): void
     {
         if (null === $offset) {
             $this->data[] = $value;
@@ -69,10 +62,7 @@ abstract class Statement implements ArrayAccess, IteratorAggregate
         $this->data[$offset] = $value;
     }
 
-    /**
-     * @param mixed $offset
-     */
-    public function offsetUnset($offset): void
+    public function offsetUnset(mixed $offset): void
     {
         unset($this->data[$offset]);
     }

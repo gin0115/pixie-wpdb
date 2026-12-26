@@ -22,47 +22,32 @@ class Connection
     public const USE_WPDB_PREFIX   = 'use_wpdb_prefix';
     public const THROW_ON_ERROR    = 'throw_on_error';
 
-    /**
-     * @var Container
-     */
-    protected $container;
+    protected Container $container;
 
-    /**
-     * @var string
-     */
-    protected $adapter;
+    protected string $adapter;
 
     /**
      * @var array<string, mixed>
      */
-    protected $adapterConfig;
+    protected array $adapterConfig;
 
     /**
      * @var wpdb
      */
     protected $dbInstance;
 
-    /**
-     * @var Connection|null
-     */
-    protected static $storedConnection;
+    protected static ?Connection $storedConnection = null;
+
+    protected EventHandler $eventHandler;
 
     /**
-     * @var EventHandler
-     */
-    protected $eventHandler;
-
-    /**
-     * @param wpdb                 $wpdb
      * @param array<string, mixed> $adapterConfig
-     * @param string|null          $alias
-     * @param Container|null       $container
      */
     public function __construct(
         wpdb $wpdb,
         array $adapterConfig = [],
         ?string $alias = null,
-        ?Container $container = null,
+        ?Container $container = null
     ) {
         $this->setAdapterConfig($adapterConfig);
         $this->dbInstance = $this->configureWpdb($wpdb);
@@ -82,10 +67,6 @@ class Connection
 
     /**
      * Configures the instance of WPDB based on adaptor config values.
-     *
-     * @param  wpdb $wpdb
-     *
-     * @return wpdb
      */
     protected function configureWpdb(wpdb $wpdb): wpdb
     {
@@ -120,8 +101,6 @@ class Connection
 
     /**
      * Create an easily accessible query builder alias
-     *
-     * @param string $alias
      */
     public function createAlias(string $alias): void
     {
@@ -138,12 +117,7 @@ class Connection
         return $this->container->build(QueryBuilderHandler::class, [$this]);
     }
 
-    /**
-     * @param wpdb $wpdb
-     *
-     * @return $this
-     */
-    public function setDbInstance(wpdb $wpdb)
+    public function setDbInstance(wpdb $wpdb): static
     {
         $this->dbInstance = $wpdb;
 
@@ -160,10 +134,8 @@ class Connection
 
     /**
      * @param array<string, mixed> $adapterConfig
-     *
-     * @return $this
      */
-    public function setAdapterConfig(array $adapterConfig)
+    public function setAdapterConfig(array $adapterConfig): static
     {
         $this->adapterConfig = $adapterConfig;
 
@@ -173,23 +145,17 @@ class Connection
     /**
      * @return array<string, mixed>
      */
-    public function getAdapterConfig()
+    public function getAdapterConfig(): array
     {
         return $this->adapterConfig;
     }
 
-    /**
-     * @return Container
-     */
-    public function getContainer()
+    public function getContainer(): Container
     {
         return $this->container;
     }
 
-    /**
-     * @return EventHandler
-     */
-    public function getEventHandler()
+    public function getEventHandler(): EventHandler
     {
         return $this->eventHandler;
     }
@@ -197,11 +163,9 @@ class Connection
     /**
      * Returns the initial instance created.
      *
-     * @return Connection
-     *
      * @throws Exception If connection not already established
      */
-    public static function getStoredConnection()
+    public static function getStoredConnection(): Connection
     {
         if (null === static::$storedConnection) {
             throw new Exception('No initial instance of Connection created');

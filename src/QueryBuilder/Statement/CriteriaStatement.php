@@ -16,13 +16,7 @@ namespace Pixie\QueryBuilder\Statement;
 
 class CriteriaStatement extends Statement
 {
-    /**
-     * @param mixed  $key
-     * @param mixed  $operator
-     * @param mixed  $value
-     * @param string $joiner
-     */
-    public function __construct($key, $operator, $value, string $joiner)
+    public function __construct(mixed $key, mixed $operator, mixed $value, string $joiner)
     {
         $this->data = [
             'key'      => $key,
@@ -32,26 +26,17 @@ class CriteriaStatement extends Statement
         ];
     }
 
-    /**
-     * @return mixed
-     */
-    public function getKey()
+    public function getKey(): mixed
     {
         return $this->data['key'];
     }
 
-    /**
-     * @return mixed
-     */
-    public function getOperator()
+    public function getOperator(): mixed
     {
         return $this->data['operator'];
     }
 
-    /**
-     * @return mixed
-     */
-    public function getValue()
+    public function getValue(): mixed
     {
         return $this->data['value'];
     }

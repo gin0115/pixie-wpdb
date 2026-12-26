@@ -16,11 +16,7 @@ namespace Pixie\QueryBuilder\Statement;
 
 class OrderByStatement extends Statement
 {
-    /**
-     * @param mixed  $field
-     * @param string $type
-     */
-    public function __construct($field, string $type)
+    public function __construct(mixed $field, string $type)
     {
         $this->data = [
             'field' => $field,
@@ -28,10 +24,7 @@ class OrderByStatement extends Statement
         ];
     }
 
-    /**
-     * @return mixed
-     */
-    public function getField()
+    public function getField(): mixed
     {
         return $this->data['field'];
     }

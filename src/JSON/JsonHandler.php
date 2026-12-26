@@ -6,32 +6,19 @@ use Pixie\Connection;
 
 class JsonHandler
 {
-    /**
-     * @var Connection
-     */
-    protected $connection;
+    protected JsonSelectorHandler $jsonSelectorHandler;
 
-    /**
-     * @var JsonSelectorHandler
-     */
-    protected $jsonSelectorHandler;
+    protected JsonExpressionFactory $jsonExpressionFactory;
 
-    /**
-     * @var JsonExpressionFactory
-     */
-    protected $jsonExpressionFactory;
-
-    public function __construct(Connection $connection)
-    {
-        $this->connection            = $connection;
+    public function __construct(
+        protected Connection $connection,
+    ) {
         $this->jsonSelectorHandler   = new JsonSelectorHandler($connection);
         $this->jsonExpressionFactory = new JsonExpressionFactory($connection);
     }
 
     /**
      * Returns the JSON Selector Handler
-     *
-     * @return JsonSelectorHandler
      */
     public function jsonSelectorHandler(): JsonSelectorHandler
     {
@@ -40,8 +27,6 @@ class JsonHandler
 
     /**
      * Returns the JSON Expression library
-     *
-     * @return JsonExpressionFactory
      */
     public function jsonExpressionFactory(): JsonExpressionFactory
     {
@@ -50,10 +35,6 @@ class JsonHandler
 
     /**
      * Parses a JSON selector and returns as an Extract and Unquote expression.
-     *
-     * @param  string $selector
-     *
-     * @return string
      */
     public function extractAndUnquoteFromJsonSelector(string $selector): string
     {
@@ -67,12 +48,8 @@ class JsonHandler
 
     /**
      * Checks if the passed values is a valid JSON Selector
-     *
-     * @param  mixed $expression
-     *
-     * @return bool
      */
-    public function isJsonSelector($expression): bool
+    public function isJsonSelector(mixed $expression): bool
     {
         return $this->jsonSelectorHandler()->isJsonSelector($expression);
     }
