@@ -7,8 +7,7 @@ declare(strict_types=1);
  *
  * Relocated out of WPDBAdapter so the wrapping of identifiers with the
  * adapter's sanitizer character (e.g. backticks) is independent of the adapter
- * itself. WPDBAdapter::wrapSanitizer() remains as a backwards-compatible
- * delegating wrapper around this class.
+ * itself.
  *
  * @since  0.2.0
  *
@@ -23,18 +22,21 @@ use Pixie\QueryBuilder\Raw;
 class Sanitizer
 {
     /**
-     * The character(s) used to wrap identifiers, e.g. a backtick.
+     * Used to turn Raw values into SQL.
      *
-     * @var string
+     * @var callable|null
      */
-    protected $sanitizer;
+    protected $rawParser;
 
     /**
-     * @param string $sanitizer the wrapping character(s); empty string for none
+     * @param string        $sanitizer the wrapping character(s); empty string for none
+     * @param callable|null $rawParser fn(Raw): string used to stringify Raw values
      */
-    public function __construct(string $sanitizer = '')
-    {
-        $this->sanitizer = $sanitizer;
+    public function __construct(
+        protected string $sanitizer = '',
+        ?callable $rawParser = null,
+    ) {
+        $this->rawParser = $rawParser;
     }
 
     /**
@@ -45,15 +47,14 @@ class Sanitizer
      * $rawParser callback (so the adapter can stringify them), and Closures are
      * returned as-is for the caller to resolve.
      *
-     * @param string|Raw|Closure $value
      * @param callable|null      $rawParser fn(Raw): string used to stringify Raw values
-     *
-     * @return string|Closure
      */
-    public function wrap($value, ?callable $rawParser = null)
+    public function wrap(string|Raw|Closure $value, ?callable $rawParser = null): string|Closure
     {
         // Raw query: hand to the caller's parser, or cast (Raw has __toString()).
         if ($value instanceof Raw) {
+            $rawParser ??= $this->rawParser;
+
             return null !== $rawParser ? $rawParser($value) : (string) $value;
         }
 
@@ -77,8 +78,6 @@ class Sanitizer
 
     /**
      * The configured sanitizer character(s).
-     *
-     * @return string
      */
     public function getSanitizer(): string
     {

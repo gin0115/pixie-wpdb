@@ -14,20 +14,13 @@ class JsonExpressionFactory
 {
     use TablePrefixer;
 
-    /**
-     * @var Connection
-     */
-    protected $connection;
-
-    public function __construct(Connection $connection)
-    {
-        $this->connection = $connection;
+    public function __construct(
+        protected Connection $connection,
+    ) {
     }
 
     /**
      * Returns the current connection instance.
-     *
-     * @return Connection
      */
     public function getConnection(): Connection
     {
@@ -36,12 +29,8 @@ class JsonExpressionFactory
 
     /**
      * Normalises the values passed as nodes
-     *
-     * @param  mixed $nodes
-     *
-     * @return string
      */
-    protected function normaliseNodes($nodes): string
+    protected function normaliseNodes(mixed $nodes): string
     {
         // If its not an array, cast.
         if (!is_array($nodes)) {
@@ -67,10 +56,8 @@ class JsonExpressionFactory
     /**
      * @param  string          $column The database column which holds the JSON value
      * @param  string|string[] $nodes  The json key/index to search
-     *
-     * @return Raw
      */
-    public function extractAndUnquote(string $column, $nodes): Raw
+    public function extractAndUnquote(string $column, mixed $nodes): Raw
     {
         // Normalise nodes.
         $nodes = $this->normaliseNodes($nodes);
@@ -93,11 +80,9 @@ class JsonExpressionFactory
     /**
      * JSON_SET — insert or update the value at the given path.
      *
-     * @param string          $column
      * @param string|string[] $nodes
-     * @param mixed           $value
      */
-    public function set(string $column, $nodes, $value): Raw
+    public function set(string $column, string|array $nodes, mixed $value): Raw
     {
         return $this->modify('JSON_SET', $column, $nodes, $value);
     }
@@ -105,11 +90,9 @@ class JsonExpressionFactory
     /**
      * JSON_INSERT — insert the value only if the path does not already exist.
      *
-     * @param string          $column
      * @param string|string[] $nodes
-     * @param mixed           $value
      */
-    public function insert(string $column, $nodes, $value): Raw
+    public function insert(string $column, string|array $nodes, mixed $value): Raw
     {
         return $this->modify('JSON_INSERT', $column, $nodes, $value);
     }
@@ -117,11 +100,9 @@ class JsonExpressionFactory
     /**
      * JSON_REPLACE — update the value only if the path already exists.
      *
-     * @param string          $column
      * @param string|string[] $nodes
-     * @param mixed           $value
      */
-    public function replace(string $column, $nodes, $value): Raw
+    public function replace(string $column, string|array $nodes, mixed $value): Raw
     {
         return $this->modify('JSON_REPLACE', $column, $nodes, $value);
     }
@@ -129,11 +110,9 @@ class JsonExpressionFactory
     /**
      * JSON_ARRAY_APPEND — append a value to the array at the given path.
      *
-     * @param string          $column
      * @param string|string[] $nodes
-     * @param mixed           $value
      */
-    public function appendArray(string $column, $nodes, $value): Raw
+    public function appendArray(string $column, string|array $nodes, mixed $value): Raw
     {
         return $this->modify('JSON_ARRAY_APPEND', $column, $nodes, $value);
     }
@@ -143,11 +122,9 @@ class JsonExpressionFactory
      *
      * The nodes must include the target index, e.g. ['data', 'list[1]'].
      *
-     * @param string          $column
      * @param string|string[] $nodes
-     * @param mixed           $value
      */
-    public function insertArray(string $column, $nodes, $value): Raw
+    public function insertArray(string $column, string|array $nodes, mixed $value): Raw
     {
         return $this->modify('JSON_ARRAY_INSERT', $column, $nodes, $value);
     }
@@ -155,10 +132,9 @@ class JsonExpressionFactory
     /**
      * JSON_REMOVE — remove the value at the given path.
      *
-     * @param string          $column
      * @param string|string[] $nodes
      */
-    public function remove(string $column, $nodes): Raw
+    public function remove(string $column, string|array $nodes): Raw
     {
         $path   = $this->normaliseNodes($nodes);
         $column = $this->addTablePrefix($column, true);
@@ -169,21 +145,17 @@ class JsonExpressionFactory
     /**
      * JSON_MERGE_PRESERVE — merge a document, preserving duplicate keys as arrays.
      *
-     * @param string $column
      * @param mixed  $document array/object/JSON-string document to merge in
      */
-    public function mergePreserve(string $column, $document): Raw
+    public function mergePreserve(string $column, mixed $document): Raw
     {
         return $this->merge($column, $document);
     }
 
     /**
      * Alias of mergePreserve(); JSON_MERGE is deprecated in favour of it.
-     *
-     * @param string $column
-     * @param mixed  $document
      */
-    public function merge(string $column, $document): Raw
+    public function merge(string $column, mixed $document): Raw
     {
         $column = $this->addTablePrefix($column, true);
 
@@ -198,11 +170,8 @@ class JsonExpressionFactory
 
     /**
      * JSON_MERGE_PATCH — RFC 7396 merge (last value wins, nulls remove keys).
-     *
-     * @param string $column
-     * @param mixed  $document
      */
-    public function mergePatch(string $column, $document): Raw
+    public function mergePatch(string $column, mixed $document): Raw
     {
         $column = $this->addTablePrefix($column, true);
 
@@ -218,11 +187,10 @@ class JsonExpressionFactory
     /**
      * Extract a JSON value cast to a SQL type, for use in orderBy and the like.
      *
-     * @param string          $column
      * @param string|string[] $nodes
      * @param string          $type   A SQL type, e.g. 'UNSIGNED', 'DECIMAL(10,2)', 'CHAR'.
      */
-    public function orderByCast(string $column, $nodes, string $type): Raw
+    public function orderByCast(string $column, string|array $nodes, string $type): Raw
     {
         $path   = $this->normaliseNodes($nodes);
         $column = $this->addTablePrefix($column, true);
@@ -240,12 +208,9 @@ class JsonExpressionFactory
     /**
      * Shared builder for the path-and-value modification functions.
      *
-     * @param string          $function
-     * @param string          $column
      * @param string|string[] $nodes
-     * @param mixed           $value
      */
-    protected function modify(string $function, string $column, $nodes, $value): Raw
+    protected function modify(string $function, string $column, string|array $nodes, mixed $value): Raw
     {
         $path   = $this->normaliseNodes($nodes);
         $column = $this->addTablePrefix($column, true);
@@ -263,10 +228,8 @@ class JsonExpressionFactory
 
     /**
      * Formats a scalar/array value for inlining into a JSON modification call.
-     *
-     * @param mixed $value
      */
-    protected function formatValue($value): string
+    protected function formatValue(mixed $value): string
     {
         if ($value instanceof Raw) {
             return (string) $value;
@@ -297,10 +260,8 @@ class JsonExpressionFactory
      * Uses JSON_EXTRACT('<json>', '$') to parse the string literal into a JSON
      * value. This is portable across both MySQL 5.7+ and MariaDB 10.2+, whereas
      * CAST(... AS JSON) is rejected by MariaDB.
-     *
-     * @param mixed $document
      */
-    protected function formatJsonDocument($document): string
+    protected function formatJsonDocument(mixed $document): string
     {
         if ($document instanceof Raw) {
             return (string) $document;

@@ -1299,4 +1299,45 @@ class TestQueryBuilderSQLGeneration extends WP_UnitTestCase
         // Check for valid SQL syntax
         $this->assertValidSQL($log['query']);
     }
+
+    /** @testdox It should be possible to do a simple conditional inline using the fluent API todo a IF statement */
+    public function testWhenOnlyIf(): void
+    {
+        $builder = $this->queryBuilderProvider()->table('foo');
+
+        $builder->when(
+            1 == 1,
+            function (QueryBuilderHandler $query): void {
+                $query->select('pass');
+            }
+        );
+
+        $builder->when(
+            1 === 2,
+            function (QueryBuilderHandler $query): void {
+                $query->select('fail');
+            }
+        );
+
+        $sql = $builder->getQuery()->getRawSql();
+        $this->assertEquals('SELECT pass FROM foo', $sql);
+    }
+
+    /** @testdox It should be possible to do a conditional inline using the fluent API todo an IF/ELSE statement */
+    public function testWhenIfElse(): void
+    {
+        $builder = $this->queryBuilderProvider()->table('foo');
+        $builder->when(
+            1 !== 1,
+            function (QueryBuilderHandler $query): void {
+                $query->select('true');
+            },
+            function (QueryBuilderHandler $query): void {
+                $query->select('false');
+            }
+        );
+
+        $sql = $builder->getQuery()->getRawSql();
+        $this->assertEquals('SELECT false FROM foo', $sql);
+    }
 }

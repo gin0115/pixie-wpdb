@@ -88,10 +88,27 @@ class StaticLoaderCreator
             $this->classes[] = $classData;
         }
 
-        // Set all classes to be required last, allow traits to load first.
-        uasort($this->classes, function ($file1, $file2) {
-            return is_null($file1['class']) ? -1 : 1;
+        // A class can only be loaded once everything it extends or uses has been.
+        usort($this->classes, function (array $file1, array $file2): int {
+            return [$this->loadOrder($file1), $file1['file']] <=> [$this->loadOrder($file2), $file2['file']];
         });
+    }
+
+    /**
+     * Interfaces and traits first, then base classes, then the classes that extend them.
+     *
+     * @param array{class:string|null, ns:string|null, interface:string|null, trait:string|null, file:string} $file
+     */
+    protected function loadOrder(array $file): int
+    {
+        $src = (string) file_get_contents($this->routePath . $file['file']);
+
+        return match (true) {
+            ! is_null($file['interface'])                         => 0,
+            ! is_null($file['trait'])                             => 1,
+            1 !== preg_match('/^[a-z ]*class \w+ extends /m', $src) => 2,
+            default                                               => 3,
+        };
     }
 
     /**

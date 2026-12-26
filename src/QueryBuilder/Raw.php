@@ -2,23 +2,21 @@
 
 namespace Pixie\QueryBuilder;
 
-class Raw
+use Stringable;
+
+class Raw implements Stringable
 {
-    /**
-     * @var string
-     */
-    protected $value;
+    protected string $value;
 
     /**
      * @var mixed[]
      */
-    protected $bindings;
+    protected array $bindings;
 
     /**
-     * @param string        $value
      * @param mixed|mixed[] $bindings
      */
-    public function __construct($value, $bindings = [])
+    public function __construct(string|int|float|Stringable $value, mixed $bindings = [])
     {
         $this->value    = (string)$value;
         $this->bindings = (array)$bindings;
@@ -26,10 +24,6 @@ class Raw
 
     /**
      * Create a Raw instance with no bindings
-     *
-     * @param  string $value
-     *
-     * @return self
      */
     public static function val(string $value): self
     {
@@ -48,19 +42,14 @@ class Raw
 
     /**
      * Returns the current value held.
-     *
-     * @return string
      */
     public function getValue(): string
     {
-        return (string) $this->value;
+        return $this->value;
     }
 
-    /**
-     * @return string
-     */
-    public function __toString()
+    public function __toString(): string
     {
-        return (string)$this->value;
+        return $this->value;
     }
 }

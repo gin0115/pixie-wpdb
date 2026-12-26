@@ -6,38 +6,17 @@ use Pixie\QueryBuilder\Statement\CriteriaStatement;
 
 class JoinBuilder extends QueryBuilderHandler
 {
-    /**
-     * @param string|Raw  $key
-     * @param string|null $operator
-     * @param mixed       $value
-     *
-     * @return static
-     */
-    public function on($key, ?string $operator, $value): self
+    public function on(string|Raw $key, ?string $operator, mixed $value): static
     {
         return $this->joinHandler($key, $operator, $value, 'AND');
     }
 
-    /**
-     * @param string|Raw  $key
-     * @param string|null $operator
-     * @param mixed       $value
-     *
-     * @return static
-     */
-    public function orOn($key, ?string $operator, $value): self
+    public function orOn(string|Raw $key, ?string $operator, mixed $value): static
     {
         return $this->joinHandler($key, $operator, $value, 'OR');
     }
 
-    /**
-     * @param string|Raw  $key
-     * @param string|null $operator
-     * @param mixed       $value
-     *
-     * @return static
-     */
-    protected function joinHandler($key, ?string $operator = null, $value = null, string $joiner = 'AND'): self
+    protected function joinHandler(string|Raw $key, ?string $operator = null, mixed $value = null, string $joiner = 'AND'): static
     {
         $key                            = $this->addTablePrefix($key);
         $value                          = $this->addTablePrefix($value);
