@@ -18,53 +18,29 @@ use function is_float;
 
 class WPDBAdapter
 {
-    /**
-     * @var string
-     */
-    protected $sanitizer = '';
+    protected string $sanitizer = '';
 
-    /**
-     * @var Connection
-     */
-    protected $connection;
-
-    /**
-     * @var \Viocon\Container
-     */
-    protected $container;
+    protected \Viocon\Container $container;
 
     /**
      * Self-contained identifier sanitiser (#48).
-     *
-     * @var Sanitizer
      */
-    protected $sanitizerHandler;
+    protected Sanitizer $sanitizerHandler;
 
     /**
      * Self-contained condition handlers (#31).
-     *
-     * @var TableConditionHandler
      */
-    protected $tableConditionHandler;
+    protected TableConditionHandler $tableConditionHandler;
 
-    /**
-     * @var SelectConditionHandler
-     */
-    protected $selectConditionHandler;
+    protected SelectConditionHandler $selectConditionHandler;
 
-    /**
-     * @var WhereConditionHandler
-     */
-    protected $whereConditionHandler;
+    protected WhereConditionHandler $whereConditionHandler;
 
-    /**
-     * @var JoinConditionHandler
-     */
-    protected $joinConditionHandler;
+    protected JoinConditionHandler $joinConditionHandler;
 
-    public function __construct(Connection $connection)
-    {
-        $this->connection       = $connection;
+    public function __construct(
+        protected Connection $connection,
+    ) {
         $this->container        = $this->connection->getContainer();
         $this->sanitizerHandler = new Sanitizer($this->sanitizer, [$this, 'parseRaw']);
 
@@ -102,7 +78,7 @@ class WPDBAdapter
         $selects = $this->selectConditionHandler->build($statements['selects']);
 
         // Wheres
-        list($whereCriteria, $whereBindings) = $this->buildCriteriaWithType($statements, 'wheres', 'WHERE');
+        [$whereCriteria, $whereBindings] = $this->buildCriteriaWithType($statements, 'wheres', 'WHERE');
 
         // Group bys
         $groupBys = '';
@@ -131,7 +107,7 @@ class WPDBAdapter
         $offset = isset($statements['offset']) ? 'OFFSET ' . (int) $statements['offset'] : '';
 
         // Having
-        list($havingCriteria, $havingBindings) = $this->buildCriteriaWithType($statements, 'havings', 'HAVING');
+        [$havingCriteria, $havingBindings] = $this->buildCriteriaWithType($statements, 'havings', 'HAVING');
 
         // Joins
         $joinString = $this->buildJoin($statements);
@@ -169,7 +145,6 @@ class WPDBAdapter
      * Build just criteria part of the query
      *
      * @param array<string|Closure, mixed|mixed[]> $statements
-     * @param bool                                 $bindValues
      *
      * @return array{sql:string[]|string, bindings:array<mixed>}
      */
@@ -180,7 +155,7 @@ class WPDBAdapter
             return compact('sql', 'bindings');
         }
 
-        list($sql, $bindings) = $this->buildCriteria($statements['criteria'], $bindValues);
+        [$sql, $bindings] = $this->buildCriteria($statements['criteria'], $bindValues);
 
         return compact('sql', 'bindings');
     }
@@ -190,7 +165,6 @@ class WPDBAdapter
      *
      * @param array<string|Closure, mixed|mixed[]> $statements
      * @param array<string, mixed>                 $data
-     * @param string                               $type
      *
      * @return array{sql:string, bindings:mixed[]}
      *
@@ -239,7 +213,7 @@ class WPDBAdapter
             if (count($statements['onduplicate']) < 1) {
                 throw new Exception('No data given.', 4);
             }
-            list($updateStatement, $updateBindings) = $this->getUpdateStatement($statements['onduplicate']);
+            [$updateStatement, $updateBindings] = $this->getUpdateStatement($statements['onduplicate']);
             $sqlArray[]                             = 'ON DUPLICATE KEY UPDATE ' . $updateStatement;
             $bindings                               = array_merge($bindings, $updateBindings);
         }
@@ -265,12 +239,8 @@ class WPDBAdapter
      * Attempts to stringify a single of values.
      *
      * Public so the extracted condition handlers (#31) can reuse it.
-     *
-     * @param string|Closure|Raw $value
-     *
-     * @return string|null
      */
-    public function stringifyValue($value): ?string
+    public function stringifyValue(string|Closure|Raw $value): ?string
     {
         if ($value instanceof Closure) {
             $value = $value();
@@ -295,7 +265,7 @@ class WPDBAdapter
      *
      * @throws Exception
      */
-    public function insert($statements, array $data)
+    public function insert(array $statements, array $data): array
     {
         return $this->doInsert($statements, $data, 'INSERT');
     }
@@ -310,7 +280,7 @@ class WPDBAdapter
      *
      * @throws Exception
      */
-    public function insertIgnore($statements, array $data)
+    public function insertIgnore(array $statements, array $data): array
     {
         return $this->doInsert($statements, $data, 'INSERT IGNORE');
     }
@@ -325,7 +295,7 @@ class WPDBAdapter
      *
      * @throws Exception
      */
-    public function replace($statements, array $data)
+    public function replace(array $statements, array $data): array
     {
         return $this->doInsert($statements, $data, 'REPLACE');
     }
@@ -375,7 +345,7 @@ class WPDBAdapter
      *
      * @throws Exception
      */
-    public function update($statements, array $data)
+    public function update(array $statements, array $data): array
     {
         if (!isset($statements['tables'])) {
             throw new Exception('No table specified', 3);
@@ -386,10 +356,10 @@ class WPDBAdapter
         $table = end($statements['tables']);
 
         // Update statement
-        list($updateStatement, $bindings) = $this->getUpdateStatement($data);
+        [$updateStatement, $bindings] = $this->getUpdateStatement($data);
 
         // Wheres
-        list($whereCriteria, $whereBindings) = $this->buildCriteriaWithType($statements, 'wheres', 'WHERE');
+        [$whereCriteria, $whereBindings] = $this->buildCriteriaWithType($statements, 'wheres', 'WHERE');
 
         // Limit
         $limit = isset($statements['limit']) ? 'LIMIT ' . $statements['limit'] : '';
@@ -418,7 +388,7 @@ class WPDBAdapter
      *
      * @throws Exception
      */
-    public function delete($statements)
+    public function delete(array $statements): array
     {
         if (!isset($statements['tables'])) {
             throw new Exception('No table specified', 3);
@@ -432,7 +402,7 @@ class WPDBAdapter
         }
 
         // Wheres
-        list($whereCriteria, $whereBindings) = $this->buildCriteriaWithType($statements, 'wheres', 'WHERE');
+        [$whereCriteria, $whereBindings] = $this->buildCriteriaWithType($statements, 'wheres', 'WHERE');
 
         // Limit
         $limit = isset($statements['limit']) ? 'LIMIT ' . $statements['limit'] : '';
@@ -449,9 +419,6 @@ class WPDBAdapter
      * But it does wrap sanitizer and trims last glue
      *
      * @param array<string|int, string> $pieces
-     * @param string                    $glue
-     *
-     * @return string
      */
     public function arrayStr(array $pieces, string $glue): string
     {
@@ -471,8 +438,6 @@ class WPDBAdapter
      * Join different part of queries with a space.
      *
      * @param array<string|int, string> $pieces
-     *
-     * @return string
      */
     public function concatenateQuery(array $pieces): string
     {
@@ -486,12 +451,8 @@ class WPDBAdapter
 
     /**
      * Gets the type of a value, either from a binding or infered
-     *
-     * @param  mixed $value
-     *
-     * @return string
      */
-    public function getType($value): string
+    public function getType(mixed $value): string
     {
         return $value instanceof Binding && null !== $value->getType()
             ? $value->getType() : $this->inferType($value);
@@ -499,20 +460,14 @@ class WPDBAdapter
 
     /**
      * Get the value from a possible Bindings object.
-     *
-     * @param  mixed $value
-     *
-     * @return mixed
      */
-    public function getValue($value)
+    public function getValue(mixed $value): mixed
     {
         return $value instanceof Binding ? $value->getValue() : $value;
     }
 
     /**
      * Attempts to parse a raw query, if bindings are defined then they will be bound first.
-     *
-     * @param    Raw $raw
      *
      * @requires string
      */
@@ -528,10 +483,7 @@ class WPDBAdapter
     /**
      * Interpolates a query
      *
-     * @param  string       $query
      * @param  array<mixed> $bindings
-     *
-     * @return string
      */
     public function interpolateQuery(string $query, array $bindings = []): string
     {
@@ -550,7 +502,6 @@ class WPDBAdapter
      * Build generic criteria string and bindings from statements, like "a = b and c = ?"
      *
      * @param array<string|Closure, mixed|mixed[]> $statements
-     * @param bool                                 $bindValues
      *
      * @return array{0:string,1:string[]}
      */
@@ -662,12 +613,8 @@ class WPDBAdapter
 
     /**
      * Asserts the types place holder based on its value
-     *
-     * @param mixed $value
-     *
-     * @return string
      */
-    public function inferType($value): string
+    public function inferType(mixed $value): string
     {
         switch (true) {
             case is_string($value):
@@ -694,13 +641,10 @@ class WPDBAdapter
      * Build criteria string and binding with various types added, like WHERE and Having
      *
      * @param array<string|Closure, mixed|mixed[]> $statements
-     * @param string                               $key
-     * @param string                               $type
-     * @param bool                                 $bindValues
      *
      * @return array{0:string, 1:string[]}
      */
-    protected function buildCriteriaWithType(array $statements, string $key, string $type, bool $bindValues = true)
+    protected function buildCriteriaWithType(array $statements, string $key, string $type, bool $bindValues = true): array
     {
         // Delegated to the self-contained WhereConditionHandler (#31).
         return $this->whereConditionHandler->build($statements, $key, $type, $bindValues);
@@ -710,8 +654,6 @@ class WPDBAdapter
      * Build join string
      *
      * @param array<string|Closure, mixed|mixed[]> $statements
-     *
-     * @return string
      */
     protected function buildJoin(array $statements): string
     {

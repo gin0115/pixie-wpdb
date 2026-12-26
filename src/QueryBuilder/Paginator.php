@@ -35,7 +35,7 @@ class Paginator implements Countable, IteratorAggregate, JsonSerializable
         protected readonly int $perPage,
         protected readonly int $currentPage,
         protected readonly bool $hasMorePages,
-        protected readonly ?int $total = null,
+        protected readonly ?int $total = null
     ) {
     }
 

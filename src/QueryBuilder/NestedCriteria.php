@@ -2,17 +2,14 @@
 
 namespace Pixie\QueryBuilder;
 
+use Closure;
+
 class NestedCriteria extends QueryBuilderHandler
 {
     /**
-     * @param string|Raw        $key
      * @param string|mixed|null $operator Can be used as value, if 3rd arg not passed
-     * @param mixed|null        $value
-     * @param string            $joiner
-     *
-     * @return $this
      */
-    protected function whereHandler($key, $operator = null, $value = null, $joiner = 'AND')
+    protected function whereHandler(string|Raw|Closure $key, mixed $operator = null, mixed $value = null, string $joiner = 'AND'): static
     {
         $this->statements['criteria'][] = $this->criteria($key, $operator, $value, $joiner);
 

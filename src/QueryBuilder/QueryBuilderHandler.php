@@ -40,20 +40,14 @@ class QueryBuilderHandler implements HasConnection
     use FiltersRows;
     use ReadsResults;
 
-    /**
-     * @var \Viocon\Container
-     */
-    protected $container;
+    protected \Viocon\Container $container;
 
-    /**
-     * @var Connection
-     */
-    protected $connection;
+    protected Connection $connection;
 
     /**
      * @var array<string, mixed[]|mixed>
      */
-    protected $statements = [];
+    protected array $statements = [];
 
     /**
      * @var wpdb
@@ -63,51 +57,30 @@ class QueryBuilderHandler implements HasConnection
     /**
      * @var string|string[]|null
      */
-    protected $sqlStatement;
+    protected string|array|null $sqlStatement = null;
 
-    /**
-     * @var string|null
-     */
-    protected $tablePrefix;
+    protected ?string $tablePrefix = null;
 
-    /**
-     * @var WPDBAdapter
-     */
-    protected $adapterInstance;
+    protected WPDBAdapter $adapterInstance;
 
     /**
      * The mode to return results as.
      * Accepts WPDB constants or class names.
-     *
-     * @var string
      */
-    protected $fetchMode;
-
-    /**
-     * Custom args used to construct models for hydrator
-     *
-     * @var array<int, mixed>|null
-     */
-    protected $hydratorConstructorArgs;
+    protected string $fetchMode;
 
     /**
      * Handler for Json Selectors
-     *
-     * @var JsonHandler
      */
-    protected $jsonHandler;
+    protected JsonHandler $jsonHandler;
 
     /**
      * When true, a WPDB error after execution throws a WpDbException
      * instead of failing silently. Opt-in, defaults to false for BC.
-     *
-     * @var bool
      */
-    protected $throwOnError = false;
+    protected bool $throwOnError = false;
 
     /**
-     * @param Connection|null $connection
-     * @param string                 $fetchMode
      * @param mixed[]                $hydratorConstructorArgs
      *
      * @throws Exception if no connection passed and not previously established
@@ -115,7 +88,7 @@ class QueryBuilderHandler implements HasConnection
     final public function __construct(
         ?Connection $connection = null,
         string $fetchMode = \OBJECT,
-        ?array $hydratorConstructorArgs = null,
+        protected ?array $hydratorConstructorArgs = null,
     ) {
         if (is_null($connection)) {
             // throws if connection not already established.
@@ -130,7 +103,6 @@ class QueryBuilderHandler implements HasConnection
 
         // Set up optional hydration details.
         $this->setFetchMode($fetchMode);
-        $this->hydratorConstructorArgs = $hydratorConstructorArgs;
 
         // Query builder adapter instance
         $this->adapterInstance = $this->container->build(
@@ -146,8 +118,6 @@ class QueryBuilderHandler implements HasConnection
      * Sets the config for WPDB
      *
      * @param array<string, mixed> $adapterConfig
-     *
-     * @return void
      */
     protected function setAdapterConfig(array $adapterConfig): void
     {
@@ -166,8 +136,6 @@ class QueryBuilderHandler implements HasConnection
      *
      * @param string|null $sql the statement that was executed, for context
      *
-     * @return void
-     *
      * @throws WpDbException
      */
     protected function handleQueryError(?string $sql = null): void
@@ -184,12 +152,9 @@ class QueryBuilderHandler implements HasConnection
     /**
      * Fetch query results as object of specified type
      *
-     * @param  string            $className
      * @param  array<int, mixed> $constructorArgs
-     *
-     * @return static
      */
-    public function asObject($className, $constructorArgs = []): self
+    public function asObject(string $className, array $constructorArgs = []): static
     {
         return $this->setFetchMode($className, $constructorArgs);
     }
@@ -197,12 +162,9 @@ class QueryBuilderHandler implements HasConnection
     /**
      * Set the fetch mode
      *
-     * @param string                 $mode
      * @param array<int, mixed>|null $constructorArgs
-     *
-     * @return static
      */
-    public function setFetchMode(string $mode, ?array $constructorArgs = null): self
+    public function setFetchMode(string $mode, ?array $constructorArgs = null): static
     {
         $this->fetchMode               = $mode;
         $this->hydratorConstructorArgs = $constructorArgs;
@@ -211,13 +173,9 @@ class QueryBuilderHandler implements HasConnection
     }
 
     /**
-     * @param Connection|null $connection
-     *
-     * @return static
-     *
      * @throws Exception
      */
-    public function newQuery(?Connection $connection = null): self
+    public function newQuery(?Connection $connection = null): static
     {
         if (is_null($connection)) {
             $connection = $this->connection;
@@ -231,12 +189,8 @@ class QueryBuilderHandler implements HasConnection
 
     /**
      * Returns a new instance of the current, with the passed connection.
-     *
-     * @param Connection $connection
-     *
-     * @return static
      */
-    protected function constructCurrentBuilderClass(Connection $connection): self
+    protected function constructCurrentBuilderClass(Connection $connection): static
     {
         return new static($connection);
     }
@@ -244,10 +198,7 @@ class QueryBuilderHandler implements HasConnection
     /**
      * Interpolates a query
      *
-     * @param  string       $query
      * @param  array<mixed> $bindings
-     *
-     * @return string
      */
     public function interpolateQuery(string $query, array $bindings = []): string
     {
@@ -255,25 +206,21 @@ class QueryBuilderHandler implements HasConnection
     }
 
     /**
-     * @param string           $sql
      * @param array<int,mixed> $bindings
-     *
-     * @return static
      */
-    public function query($sql, $bindings = []): self
+    public function query(string $sql, array $bindings = []): static
     {
-        list($this->sqlStatement) = $this->statement($sql, $bindings);
+        [$this->sqlStatement] = $this->statement($sql, $bindings);
 
         return $this;
     }
 
     /**
-     * @param string           $sql
      * @param array<int,mixed> $bindings
      *
      * @return array{0:string, 1:float}
      */
-    public function statement(string $sql, $bindings = []): array
+    public function statement(string $sql, array $bindings = []): array
     {
         $start        = microtime(true);
         $sqlStatement = empty($bindings) ? $sql : $this->interpolateQuery($sql, $bindings);
@@ -288,7 +235,7 @@ class QueryBuilderHandler implements HasConnection
      *
      * @throws Exception
      */
-    public function get()
+    public function get(): mixed
     {
         $eventResult = $this->fireEvents('before-select');
         if (!is_null($eventResult)) {
@@ -334,8 +281,6 @@ class QueryBuilderHandler implements HasConnection
 
     /**
      * Returns a populated instance of the Hydrator.
-     *
-     * @return Hydrator
      */
     protected function getHydrator(): Hydrator /* @phpstan-ignore-line */
     {
@@ -346,8 +291,6 @@ class QueryBuilderHandler implements HasConnection
 
     /**
      * Checks if the results should be mapped via the hydrator
-     *
-     * @return bool
      */
     protected function useHydrator(): bool
     {
@@ -361,7 +304,7 @@ class QueryBuilderHandler implements HasConnection
      *
      * @return \stdClass\array<mixed,mixed>|object|null Can return any object using hydrator
      */
-    public function first()
+    public function first(): mixed
     {
         $this->limit(1);
         $result = $this->get();
@@ -374,12 +317,9 @@ class QueryBuilderHandler implements HasConnection
      *
      * Shortcut of ->where('key','=','value')->get();
      *
-     * @param string $fieldName
-     * @param mixed  $value
-     *
      * @return array<mixed,mixed>|null Can return any object using hydrator
      */
-    public function findAll($fieldName, $value)
+    public function findAll(string $fieldName, mixed $value): mixed
     {
         $this->where($fieldName, '=', $value);
 
@@ -387,12 +327,9 @@ class QueryBuilderHandler implements HasConnection
     }
 
     /**
-     * @param string $fieldName
-     * @param mixed  $value
-     *
      * @return \stdClass\array<mixed,mixed>|object|null Can return any object using hydrator
      */
-    public function find($value, $fieldName = 'id')
+    public function find(mixed $value, string $fieldName = 'id'): mixed
     {
         $this->where($fieldName, '=', $value);
 
@@ -400,14 +337,11 @@ class QueryBuilderHandler implements HasConnection
     }
 
     /**
-     * @param string $fieldName
-     * @param mixed  $value
-     *
      * @return \stdClass\array<mixed,mixed>|object Can return any object using hydrator
      *
      * @throws Exception If fails to find
      */
-    public function findOrFail($value, $fieldName = 'id')
+    public function findOrFail(mixed $value, string $fieldName = 'id'): mixed
     {
         $result = $this->find($value, $fieldName);
         if (null === $result) {
@@ -421,13 +355,8 @@ class QueryBuilderHandler implements HasConnection
      * Used to handle all aggregation method.
      *
      * @see Taken from the pecee-pixie library - https://github.com/skipperbent/pecee-pixie/
-     *
-     * @param string     $type
-     * @param string|Raw $field
-     *
-     * @return float
      */
-    protected function aggregate(string $type, $field = '*'): float
+    protected function aggregate(string $type, string|Raw $field = '*'): float
     {
         // Parse a raw expression.
         if ($field instanceof Raw) {
@@ -461,13 +390,9 @@ class QueryBuilderHandler implements HasConnection
      *
      * @see Taken from the pecee-pixie library - https://github.com/skipperbent/pecee-pixie/
      *
-     * @param string|Raw $field
-     *
-     * @return int
-     *
      * @throws Exception
      */
-    public function count($field = '*'): int
+    public function count(string|Raw $field = '*'): int
     {
         return (int)$this->aggregate('count', $field);
     }
@@ -477,13 +402,9 @@ class QueryBuilderHandler implements HasConnection
      *
      * @see Taken from the pecee-pixie library - https://github.com/skipperbent/pecee-pixie/
      *
-     * @param string|Raw $field
-     *
-     * @return float
-     *
      * @throws Exception
      */
-    public function sum($field): float
+    public function sum(string|Raw $field): float
     {
         return $this->aggregate('sum', $field);
     }
@@ -493,13 +414,9 @@ class QueryBuilderHandler implements HasConnection
      *
      * @see Taken from the pecee-pixie library - https://github.com/skipperbent/pecee-pixie/
      *
-     * @param string|Raw $field
-     *
-     * @return float
-     *
      * @throws Exception
      */
-    public function average($field): float
+    public function average(string|Raw $field): float
     {
         return $this->aggregate('avg', $field);
     }
@@ -509,13 +426,9 @@ class QueryBuilderHandler implements HasConnection
      *
      * @see Taken from the pecee-pixie library - https://github.com/skipperbent/pecee-pixie/
      *
-     * @param string|Raw $field
-     *
-     * @return float
-     *
      * @throws Exception
      */
-    public function min($field): float
+    public function min(string|Raw $field): float
     {
         return $this->aggregate('min', $field);
     }
@@ -525,26 +438,19 @@ class QueryBuilderHandler implements HasConnection
      *
      * @see Taken from the pecee-pixie library - https://github.com/skipperbent/pecee-pixie/
      *
-     * @param string|Raw $field
-     *
-     * @return float
-     *
      * @throws Exception
      */
-    public function max($field): float
+    public function max(string|Raw $field): float
     {
         return $this->aggregate('max', $field);
     }
 
     /**
-     * @param string                   $type
      * @param bool|array<mixed, mixed> $dataToBePassed
-     *
-     * @return mixed
      *
      * @throws Exception
      */
-    public function getQuery(string $type = 'select', $dataToBePassed = [])
+    public function getQuery(string $type = 'select', bool|array $dataToBePassed = []): QueryObject
     {
         $allowedTypes = ['select', 'insert', 'insertignore', 'replace', 'delete', 'update', 'criteriaonly'];
         if (!in_array(strtolower($type), $allowedTypes)) {
@@ -559,13 +465,7 @@ class QueryBuilderHandler implements HasConnection
         );
     }
 
-    /**
-     * @param QueryBuilderHandler $queryBuilder
-     * @param string|null         $alias
-     *
-     * @return Raw
-     */
-    public function subQuery(QueryBuilderHandler $queryBuilder, ?string $alias = null)
+    public function subQuery(QueryBuilderHandler $queryBuilder, ?string $alias = null): Raw
     {
         $sql = '(' . $queryBuilder->getQuery()->getRawSql() . ')';
         if (is_string($alias) && 0 !== mb_strlen($alias)) {
@@ -579,11 +479,10 @@ class QueryBuilderHandler implements HasConnection
      * Handles the various insert operations based on the type.
      *
      * @param array<int|string, mixed|mixed[]> $data
-     * @param string                           $type
      *
      * @return int|int[]|mixed|null can return a single row id, array of row ids, null (for failed) or any other value short circuited from event
      */
-    private function doInsert(array $data, string $type)
+    private function doInsert(array $data, string $type): mixed
     {
         $eventResult = $this->fireEvents('before-insert');
         if (!is_null($eventResult)) {
@@ -594,7 +493,7 @@ class QueryBuilderHandler implements HasConnection
         if (!is_array(current($data))) {
             $queryObject = $this->getQuery($type, $data);
 
-            list($preparedQuery, $executionTime) = $this->statement($queryObject->getSql(), $queryObject->getBindings());
+            [$preparedQuery, $executionTime] = $this->statement($queryObject->getSql(), $queryObject->getBindings());
             $this->dbInstance->get_results($preparedQuery);
             $this->handleQueryError(is_string($preparedQuery) ? $preparedQuery : null);
 
@@ -607,7 +506,7 @@ class QueryBuilderHandler implements HasConnection
             foreach ($data as $subData) {
                 $queryObject = $this->getQuery($type, $subData);
 
-                list($preparedQuery, $time) = $this->statement($queryObject->getSql(), $queryObject->getBindings());
+                [$preparedQuery, $time] = $this->statement($queryObject->getSql(), $queryObject->getBindings());
                 $this->dbInstance->get_results($preparedQuery);
                 $this->handleQueryError(is_string($preparedQuery) ? $preparedQuery : null);
                 $executionTime += $time;
@@ -628,29 +527,27 @@ class QueryBuilderHandler implements HasConnection
      *
      * @return int|int[]|mixed|null can return a single row id, array of row ids, null (for failed) or any other value short circuited from event
      */
-    public function insert($data)
+    public function insert(array $data): mixed
     {
         return $this->doInsert($data, 'insert');
     }
 
     /**
-     *
      * @param array<int|string, mixed|mixed[]> $data either key=>value array for single or array of arrays for bulk
      *
      * @return int|int[]|mixed|null can return a single row id, array of row ids, null (for failed) or any other value short circuited from event
      */
-    public function insertIgnore($data)
+    public function insertIgnore(array $data): mixed
     {
         return $this->doInsert($data, 'insertignore');
     }
 
     /**
-     *
      * @param array<int|string, mixed|mixed[]> $data either key=>value array for single or array of arrays for bulk
      *
      * @return int|int[]|mixed|null can return a single row id, array of row ids, null (for failed) or any other value short circuited from event
      */
-    public function replace($data)
+    public function replace(array $data): mixed
     {
         return $this->doInsert($data, 'replace');
     }
@@ -668,7 +565,7 @@ class QueryBuilderHandler implements HasConnection
         }
         $queryObject                         = $this->getQuery('update', $data);
         $r                                   = $this->statement($queryObject->getSql(), $queryObject->getBindings());
-        list($preparedQuery, $executionTime) = $r;
+        [$preparedQuery, $executionTime] = $r;
         $this->dbInstance()->get_results($preparedQuery);
         $this->handleQueryError(is_string($preparedQuery) ? $preparedQuery : null);
         $this->fireEvents('after-update', $queryObject, $executionTime);
@@ -686,7 +583,7 @@ class QueryBuilderHandler implements HasConnection
      *
      * @return int|int[]|null will return row id(s) for insert and null for success/fail on update
      */
-    public function updateOrInsert(array $attributes, array $values = [])
+    public function updateOrInsert(array $attributes, array $values = []): int|array|null
     {
         // Check if existing post exists.
         $query = clone $this;
@@ -709,10 +606,8 @@ class QueryBuilderHandler implements HasConnection
 
     /**
      * @param array<string, mixed> $data
-     *
-     * @return static
      */
-    public function onDuplicateKeyUpdate($data)
+    public function onDuplicateKeyUpdate(array $data): static
     {
         $this->addStatement('onduplicate', $data);
 
@@ -722,7 +617,7 @@ class QueryBuilderHandler implements HasConnection
     /**
      * @return mixed number of rows effected or shortcircuited response
      */
-    public function delete()
+    public function delete(): mixed
     {
         $eventResult = $this->fireEvents('before-delete');
         if (!is_null($eventResult)) {
@@ -731,7 +626,7 @@ class QueryBuilderHandler implements HasConnection
 
         $queryObject = $this->getQuery('delete');
 
-        list($preparedQuery, $executionTime) = $this->statement($queryObject->getSql(), $queryObject->getBindings());
+        [$preparedQuery, $executionTime] = $this->statement($queryObject->getSql(), $queryObject->getBindings());
         $this->dbInstance()->get_results($preparedQuery);
         $this->handleQueryError(is_string($preparedQuery) ? $preparedQuery : null);
         $this->fireEvents('after-delete', $queryObject, $executionTime);
@@ -740,13 +635,11 @@ class QueryBuilderHandler implements HasConnection
     }
 
     /**
-     * @param string|Raw ...$tables Single table or array of tables
-     *
-     * @return static
+     * @param string|array<int|string, string>|Raw ...$tables Use ['table' => 'alias'] for an alias.
      *
      * @throws Exception
      */
-    public function table(...$tables)
+    public function table(string|array|Raw ...$tables): static
     {
         $instance =  $this->constructCurrentBuilderClass($this->connection);
         $this->setFetchMode($this->getFetchMode(), $this->hydratorConstructorArgs);
@@ -785,11 +678,9 @@ class QueryBuilderHandler implements HasConnection
     }
 
     /**
-     * @param string|Raw ...$tables Single table or array of tables
-     *
-     * @return static
+     * @param string|array<int|string, string>|Raw ...$tables Use ['table' => 'alias'] for an alias.
      */
-    public function from(...$tables): self
+    public function from(string|array|Raw ...$tables): static
     {
         $tables = $this->normalizeAliasedTables($tables);
         $tables = $this->addTablePrefix($tables, false);
@@ -809,10 +700,8 @@ class QueryBuilderHandler implements HasConnection
      * @param bool         $conditional whether to apply the $true branch
      * @param Closure      $true        Applied when $conditional is true. Receives $this.
      * @param Closure|null $false       Applied when $conditional is false. Receives $this.
-     *
-     * @return static|mixed
      */
-    public function when(bool $conditional, Closure $true, ?Closure $false = null)
+    public function when(bool $conditional, Closure $true, ?Closure $false = null): mixed
     {
         if ($conditional) {
             $result = $true($this);
@@ -827,10 +716,8 @@ class QueryBuilderHandler implements HasConnection
 
     /**
      * @param string|string[]|Raw[]|array<string, string> $fields
-     *
-     * @return static
      */
-    public function select($fields): self
+    public function select(string|array|Raw $fields): static
     {
         if (!is_array($fields)) {
             $fields = func_get_args();
@@ -861,10 +748,8 @@ class QueryBuilderHandler implements HasConnection
 
     /**
      * @param string|string[]|Raw[]|array<string, string> $fields
-     *
-     * @return static
      */
-    public function selectDistinct($fields)
+    public function selectDistinct(string|array|Raw $fields): static
     {
         $this->select($fields);
         $this->addStatement('distinct', true);
@@ -874,10 +759,8 @@ class QueryBuilderHandler implements HasConnection
 
     /**
      * @param string|string[] $field either the single field or an array of fields
-     *
-     * @return static
      */
-    public function groupBy($field): self
+    public function groupBy(string|array|Raw $field): static
     {
         $field = $this->addTablePrefix($field);
         $this->addStatement('groupBys', $field);
@@ -887,11 +770,8 @@ class QueryBuilderHandler implements HasConnection
 
     /**
      * @param string|array<string|int, mixed> $fields
-     * @param string                          $defaultDirection
-     *
-     * @return static
      */
-    public function orderBy($fields, string $defaultDirection = 'ASC'): self
+    public function orderBy(string|array|Raw $fields, string $defaultDirection = 'ASC'): static
     {
         if (!is_array($fields)) {
             $fields = [$fields];
@@ -921,14 +801,11 @@ class QueryBuilderHandler implements HasConnection
     /**
      * @param  string|Raw          $key              The database column which holds the JSON value
      * @param  string|Raw|string[] $jsonKey          The json key/index to search
-     * @param  string              $defaultDirection
      * @param  string|null         $cast             Optional SQL type to CAST the extracted value to (#28),
      *                                               e.g. 'UNSIGNED' or 'DECIMAL(10,2)'. Null = no cast
      *                                               (BC).
-     *
-     * @return static
      */
-    public function orderByJson($key, $jsonKey, string $defaultDirection = 'ASC', ?string $cast = null): self
+    public function orderByJson(string|Raw $key, string|Raw|array $jsonKey, string $defaultDirection = 'ASC', ?string $cast = null): static
     {
         $factory = $this->jsonHandler->jsonExpressionFactory();
         $key     = null !== $cast
@@ -938,24 +815,14 @@ class QueryBuilderHandler implements HasConnection
         return $this->orderBy($key, $defaultDirection);
     }
 
-    /**
-     * @param int $limit
-     *
-     * @return static
-     */
-    public function limit(int $limit): self
+    public function limit(int $limit): static
     {
         $this->statements['limit'] = $limit;
 
         return $this;
     }
 
-    /**
-     * @param int $offset
-     *
-     * @return static
-     */
-    public function offset(int $offset): self
+    public function offset(int $offset): static
     {
         $this->statements['offset'] = $offset;
 
@@ -964,13 +831,8 @@ class QueryBuilderHandler implements HasConnection
 
     /**
      * @param string|string[]|Raw|Raw[] $key
-     * @param string                    $operator
-     * @param mixed                     $value
-     * @param string                    $joiner
-     *
-     * @return static
      */
-    public function having($key, string $operator, $value, string $joiner = 'AND')
+    public function having(string|array|Raw $key, string $operator, mixed $value, string $joiner = 'AND'): static
     {
         $key                           = $this->addTablePrefix($key);
         $this->statements['havings'][] = new CriteriaStatement($key, $operator, $value, $joiner);
@@ -980,30 +842,18 @@ class QueryBuilderHandler implements HasConnection
 
     /**
      * @param string|string[]|Raw|Raw[] $key
-     * @param string                    $operator
-     * @param mixed                     $value
-     *
-     * @return static
      */
-    public function orHaving($key, $operator, $value)
+    public function orHaving(string|array|Raw $key, string $operator, mixed $value): static
     {
         return $this->having($key, $operator, $value, 'OR');
     }
 
     /**
-     * @param string|Raw        $key
      * @param string|mixed|null $operator Can be used as value, if 3rd arg not passed
-     * @param mixed|null        $value
-     *
-     * @return static
      */
-    public function where($key, $operator = null, $value = null): self
+    public function where(string|Raw|Closure $key, mixed $operator = null, mixed $value = null): static
     {
-        // If two params are given then assume operator is =
-        if (2 === func_num_args()) {
-            $value    = $operator;
-            $operator = '=';
-        }
+        [$operator, $value] = 2 === func_num_args() ? ['=', $operator] : [$operator, $value];
 
         return $this->whereHandler($key, $operator, $value);
     }
@@ -1011,121 +861,72 @@ class QueryBuilderHandler implements HasConnection
     /**
      * @param string|Raw|Closure(QueryBuilderHandler):void $key
      * @param string|mixed|null                             $operator Can be used as value, if 3rd arg not passed
-     * @param mixed|null                                    $value
-     *
-     * @return static
      */
-    public function orWhere($key, $operator = null, $value = null): self
+    public function orWhere(string|Raw|Closure $key, mixed $operator = null, mixed $value = null): static
     {
-        // If two params are given then assume operator is =
-        if (2 === func_num_args()) {
-            $value    = $operator;
-            $operator = '=';
-        }
+        [$operator, $value] = 2 === func_num_args() ? ['=', $operator] : [$operator, $value];
 
         return $this->whereHandler($key, $operator, $value, 'OR');
     }
 
     /**
-     * @param string|Raw        $key
      * @param string|mixed|null $operator Can be used as value, if 3rd arg not passed
-     * @param mixed|null        $value
-     *
-     * @return static
      */
-    public function whereNot($key, $operator = null, $value = null): self
+    public function whereNot(string|Raw|Closure $key, mixed $operator = null, mixed $value = null): static
     {
-        // If two params are given then assume operator is =
-        if (2 === func_num_args()) {
-            $value    = $operator;
-            $operator = '=';
-        }
+        [$operator, $value] = 2 === func_num_args() ? ['=', $operator] : [$operator, $value];
 
         return $this->whereHandler($key, $operator, $value, 'AND NOT');
     }
 
     /**
-     * @param string|Raw        $key
      * @param string|mixed|null $operator Can be used as value, if 3rd arg not passed
-     * @param mixed|null        $value
-     *
-     * @return static
      */
-    public function orWhereNot($key, $operator = null, $value = null)
+    public function orWhereNot(string|Raw|Closure $key, mixed $operator = null, mixed $value = null): static
     {
-        // If two params are given then assume operator is =
-        if (2 === func_num_args()) {
-            $value    = $operator;
-            $operator = '=';
-        }
+        [$operator, $value] = 2 === func_num_args() ? ['=', $operator] : [$operator, $value];
 
         return $this->whereHandler($key, $operator, $value, 'OR NOT');
     }
 
     /**
-     * @param string|Raw         $key
      * @param mixed[]|string|Raw $values
-     *
-     * @return static
      */
-    public function whereIn($key, $values): self
+    public function whereIn(string|Raw $key, array|string|Raw $values): static
     {
         return $this->whereHandler($key, 'IN', $values, 'AND');
     }
 
     /**
-     * @param string|Raw         $key
      * @param mixed[]|string|Raw $values
-     *
-     * @return static
      */
-    public function whereNotIn($key, $values): self
+    public function whereNotIn(string|Raw $key, array|string|Raw $values): static
     {
         return $this->whereHandler($key, 'NOT IN', $values, 'AND');
     }
 
     /**
-     * @param string|Raw         $key
      * @param mixed[]|string|Raw $values
-     *
-     * @return static
      */
-    public function orWhereIn($key, $values): self
+    public function orWhereIn(string|Raw $key, array|string|Raw $values): static
     {
         return $this->whereHandler($key, 'IN', $values, 'OR');
     }
 
     /**
-     * @param string|Raw         $key
      * @param mixed[]|string|Raw $values
-     *
-     * @return static
      */
-    public function orWhereNotIn($key, $values): self
+    public function orWhereNotIn(string|Raw $key, array|string|Raw $values): static
     {
         return $this->whereHandler($key, 'NOT IN', $values, 'OR');
     }
 
-    /**
-     * @param string|Raw $key
-     * @param mixed      $valueFrom
-     * @param mixed      $valueTo
-     *
-     * @return static
-     */
-    public function whereBetween($key, $valueFrom, $valueTo): self
+    public function whereBetween(string|Raw $key, mixed $valueFrom, mixed $valueTo): static
     {
         return $this->whereHandler($key, 'BETWEEN', [$valueFrom, $valueTo], 'AND');
     }
 
-    /**
-     * @param string|Raw $key
-     * @param mixed      $valueFrom
-     * @param mixed      $valueTo
-     *
-     * @return static
-     */
-    public function orWhereBetween($key, $valueFrom, $valueTo): self
+    public function orWhereBetween(string|Raw $key, mixed $valueFrom, mixed $valueTo): static
     {
         return $this->whereHandler($key, 'BETWEEN', [$valueFrom, $valueTo], 'OR');
     }
@@ -1133,139 +934,74 @@ class QueryBuilderHandler implements HasConnection
     /**
      * Handles all function call based where conditions
      *
-     * @param  string|Raw        $key
-     * @param  string            $function
      * @param  string|mixed|null $operator Can be used as value, if 3rd arg not passed
-     * @param  mixed|null        $value
-     * @param  string            $joiner
-     *
-     * @return static
      */
-    protected function whereFunctionCallHandler($key, $function, $operator, $value, string $joiner = 'AND'): self
+    protected function whereFunctionCallHandler(string|Raw $key, string $function, mixed $operator, mixed $value, string $joiner = 'AND'): static
     {
         return $this->whereHandler(\sprintf('%s(%s)', $function, $this->columnSql($key)), $operator, $value, $joiner);
     }
 
     /**
-     * @param  string|Raw        $key
      * @param  string|mixed|null $operator Can be used as value, if 3rd arg not passed
-     * @param  mixed|null        $value
-     *
-     * @return self
      */
-    public function whereMonth($key, $operator = null, $value = null): self
+    public function whereMonth(string|Raw $key, mixed $operator = null, mixed $value = null): static
     {
-        // If two params are given then assume operator is =
-        if (2 === func_num_args()) {
-            $value    = $operator;
-            $operator = '=';
-        }
+        [$operator, $value] = 2 === func_num_args() ? ['=', $operator] : [$operator, $value];
 
         return $this->whereFunctionCallHandler($key, 'MONTH', $operator, $value);
     }
 
     /**
-     * @param  string|Raw        $key
      * @param  string|mixed|null $operator Can be used as value, if 3rd arg not passed
-     * @param  mixed|null        $value
-     *
-     * @return self
      */
-    public function whereDay($key, $operator = null, $value = null): self
+    public function whereDay(string|Raw $key, mixed $operator = null, mixed $value = null): static
     {
-        // If two params are given then assume operator is =
-        if (2 === func_num_args()) {
-            $value    = $operator;
-            $operator = '=';
-        }
+        [$operator, $value] = 2 === func_num_args() ? ['=', $operator] : [$operator, $value];
 
         return $this->whereFunctionCallHandler($key, 'DAY', $operator, $value);
     }
 
     /**
-     * @param  string|Raw        $key
      * @param  string|mixed|null $operator Can be used as value, if 3rd arg not passed
-     * @param  mixed|null        $value
-     *
-     * @return self
      */
-    public function whereYear($key, $operator = null, $value = null): self
+    public function whereYear(string|Raw $key, mixed $operator = null, mixed $value = null): static
     {
-        // If two params are given then assume operator is =
-        if (2 === func_num_args()) {
-            $value    = $operator;
-            $operator = '=';
-        }
+        [$operator, $value] = 2 === func_num_args() ? ['=', $operator] : [$operator, $value];
 
         return $this->whereFunctionCallHandler($key, 'YEAR', $operator, $value);
     }
 
     /**
-     * @param  string|Raw        $key
      * @param  string|mixed|null $operator Can be used as value, if 3rd arg not passed
-     * @param  mixed|null        $value
-     *
-     * @return self
      */
-    public function whereDate($key, $operator = null, $value = null): self
+    public function whereDate(string|Raw $key, mixed $operator = null, mixed $value = null): static
     {
-        // If two params are given then assume operator is =
-        if (2 === func_num_args()) {
-            $value    = $operator;
-            $operator = '=';
-        }
+        [$operator, $value] = 2 === func_num_args() ? ['=', $operator] : [$operator, $value];
 
         return $this->whereFunctionCallHandler($key, 'DATE', $operator, $value);
     }
 
-    /**
-     * @param string|Raw $key
-     *
-     * @return static
-     */
-    public function whereNull($key): self
+    public function whereNull(string|Raw|Closure $key): static
     {
         return $this->whereNullHandler($key);
     }
 
-    /**
-     * @param string|Raw $key
-     *
-     * @return static
-     */
-    public function whereNotNull($key): self
+    public function whereNotNull(string|Raw|Closure $key): static
     {
         return $this->whereNullHandler($key, 'NOT');
     }
 
-    /**
-     * @param string|Raw $key
-     *
-     * @return static
-     */
-    public function orWhereNull($key): self
+    public function orWhereNull(string|Raw|Closure $key): static
     {
         return $this->whereNullHandler($key, '', 'or');
     }
 
-    /**
-     * @param string|Raw $key
-     *
-     * @return static
-     */
-    public function orWhereNotNull($key): self
+    public function orWhereNotNull(string|Raw|Closure $key): static
     {
         return $this->whereNullHandler($key, 'NOT', 'or');
     }
 
-    /**
-     * @param string|Raw $key
-     * @param string     $prefix
-     * @param string     $operator
-     *
-     * @return static
-     */
-    protected function whereNullHandler($key, string $prefix = '', $operator = ''): self
+    protected function whereNullHandler(string|Raw|Closure $key, string $prefix = '', string $operator = ''): static
     {
         if ($key instanceof Closure) {
             throw new Exception('Key used for whereNull condition must be a string or raw exrpession.', 1);
@@ -1281,10 +1017,8 @@ class QueryBuilderHandler implements HasConnection
      * Runs a transaction
      *
      * @param Closure(Transaction):void $callback
-     *
-     * @return static
      */
-    public function transaction(Closure $callback): self
+    public function transaction(Closure $callback): static
     {
         try {
             // Begin the transaction
@@ -1313,11 +1047,6 @@ class QueryBuilderHandler implements HasConnection
     /**
      * Handles the transaction call.
      * Catches any WPDB Errors (printed)
-     *
-     * @param Closure     $callback
-     * @param Transaction $transaction
-     *
-     * @return void
      *
      * @throws Exception
      */
@@ -1349,15 +1078,9 @@ class QueryBuilderHandler implements HasConnection
      **/
 
     /**
-     * @param string|Raw         $table
-     * @param string|Raw|Closure $key
-     * @param string|null        $operator
-     * @param mixed              $value
-     * @param string             $type
-     *
-     * @return static
+     * @param string|array<int|string, string>|Raw $table
      */
-    public function join($table, $key, ?string $operator = null, $value = null, $type = 'inner')
+    public function join(string|array|Raw $table, string|Raw|Closure $key, ?string $operator = null, mixed $value = null, string $type = 'inner'): static
     {
         // Potentially cast key from JSON
         if (is_string($key) && $this->jsonHandler->isJsonSelector($key)) {
@@ -1389,66 +1112,41 @@ class QueryBuilderHandler implements HasConnection
     }
 
     /**
-     * @param string|Raw         $table
-     * @param string|Raw|Closure $key
-     * @param string|null        $operator
-     * @param mixed              $value
-     *
-     * @return static
+     * @param string|array<int|string, string>|Raw $table
      */
-    public function leftJoin($table, $key, $operator = null, $value = null)
+    public function leftJoin(string|array|Raw $table, string|Raw|Closure $key, ?string $operator = null, mixed $value = null): static
     {
         return $this->join($table, $key, $operator, $value, 'left');
     }
 
     /**
-     * @param string|Raw         $table
-     * @param string|Raw|Closure $key
-     * @param string|null        $operator
-     * @param mixed              $value
-     *
-     * @return static
+     * @param string|array<int|string, string>|Raw $table
      */
-    public function rightJoin($table, $key, $operator = null, $value = null)
+    public function rightJoin(string|array|Raw $table, string|Raw|Closure $key, ?string $operator = null, mixed $value = null): static
     {
         return $this->join($table, $key, $operator, $value, 'right');
     }
 
     /**
-     * @param string|Raw         $table
-     * @param string|Raw|Closure $key
-     * @param string|null        $operator
-     * @param mixed              $value
-     *
-     * @return static
+     * @param string|array<int|string, string>|Raw $table
      */
-    public function innerJoin($table, $key, $operator = null, $value = null)
+    public function innerJoin(string|array|Raw $table, string|Raw|Closure $key, ?string $operator = null, mixed $value = null): static
     {
         return $this->join($table, $key, $operator, $value, 'inner');
     }
 
     /**
-     * @param string|Raw         $table
-     * @param string|Raw|Closure $key
-     * @param string|null        $operator
-     * @param mixed              $value
-     *
-     * @return static
+     * @param string|array<int|string, string>|Raw $table
      */
-    public function crossJoin($table, $key, $operator = null, $value = null)
+    public function crossJoin(string|array|Raw $table, string|Raw|Closure $key, ?string $operator = null, mixed $value = null): static
     {
         return $this->join($table, $key, $operator, $value, 'cross');
     }
 
     /**
-     * @param string|Raw         $table
-     * @param string|Raw|Closure $key
-     * @param string|null        $operator
-     * @param mixed              $value
-     *
-     * @return static
+     * @param string|array<int|string, string>|Raw $table
      */
-    public function outerJoin($table, $key, $operator = null, $value = null)
+    public function outerJoin(string|array|Raw $table, string|Raw|Closure $key, ?string $operator = null, mixed $value = null): static
     {
         return $this->join($table, $key, $operator, $value, 'full outer');
     }
@@ -1456,15 +1154,9 @@ class QueryBuilderHandler implements HasConnection
     /**
      * Shortcut to join 2 tables on the same key name with equals
      *
-     * @param  string $table
-     * @param  string $key
-     * @param  string $type
-     *
-     * @return self
-     *
      * @throws Exception If base table is set as more than 1 or 0
      */
-    public function joinUsing(string $table, string $key, string $type = 'INNER'): self
+    public function joinUsing(string $table, string $key, string $type = 'INNER'): static
     {
         if (!array_key_exists('tables', $this->statements) || 1 !== count($this->statements['tables'])) {
             throw new Exception('JoinUsing can only be used with a single table set as the base of the query', 1);
@@ -1483,55 +1175,34 @@ class QueryBuilderHandler implements HasConnection
     /**
      * Add a raw query
      *
-     * @param string|Raw    $value
      * @param mixed|mixed[] $bindings
-     *
-     * @return Raw
      */
-    public function raw($value, $bindings = []): Raw
+    public function raw(string|Raw $value, mixed $bindings = []): Raw
     {
         return new Raw($value, $bindings);
     }
 
     /**
      * Return wpdb instance
-     *
-     * @return wpdb
      */
     public function dbInstance(): wpdb
     {
         return $this->dbInstance;
     }
 
-    /**
-     * @param Connection $connection
-     *
-     * @return static
-     */
-    public function setConnection(Connection $connection): self
+    public function setConnection(Connection $connection): static
     {
         $this->connection = $connection;
 
         return $this;
     }
 
-    /**
-     * @return Connection
-     */
     public function getConnection(): Connection
     {
         return $this->connection;
     }
 
-    /**
-     * @param string|Raw|Closure $key
-     * @param string|null        $operator
-     * @param mixed|null         $value
-     * @param string             $joiner
-     *
-     * @return static
-     */
-    protected function whereHandler($key, $operator = null, $value = null, $joiner = 'AND')
+    protected function whereHandler(string|Raw|Closure $key, ?string $operator = null, mixed $value = null, string $joiner = 'AND'): static
     {
         $this->statements['wheres'][] = $this->criteria($key, $operator, $value, $joiner);
 
@@ -1540,15 +1211,8 @@ class QueryBuilderHandler implements HasConnection
 
     /**
      * Creates a condition, using IS NULL and IS NOT NULL to compare with null.
-     *
-     * @param string|Raw|Closure $key
-     * @param string|null        $operator
-     * @param mixed|null         $value
-     * @param string             $joiner
-     *
-     * @return CriteriaStatement
      */
-    protected function criteria($key, $operator, $value, string $joiner): CriteriaStatement
+    protected function criteria(string|Raw|Closure $key, ?string $operator, mixed $value, string $joiner): CriteriaStatement
     {
         if (!$key instanceof Closure) {
             $key = $this->columnSql($key);
@@ -1567,12 +1231,8 @@ class QueryBuilderHandler implements HasConnection
 
     /**
      * The SQL for a column, which can be a name, a JSON selector or a raw expression.
-     *
-     * @param string|Raw $column
-     *
-     * @return string
      */
-    protected function columnSql($column): string
+    protected function columnSql(string|Raw $column): string
     {
         if ($column instanceof Raw) {
             return $this->adapterInstance->parseRaw($column);
@@ -1584,12 +1244,9 @@ class QueryBuilderHandler implements HasConnection
     }
 
     /**
-     * @param string             $key
      * @param mixed|mixed[]|bool $value
-     *
-     * @return void
      */
-    protected function addStatement($key, $value)
+    protected function addStatement(string $key, mixed $value): void
     {
         if (!is_array($value)) {
             $value = [$value];
@@ -1602,25 +1259,12 @@ class QueryBuilderHandler implements HasConnection
         }
     }
 
-    /**
-     * @param string     $event
-     * @param string|Raw $table
-     *
-     * @return callable|null
-     */
-    public function getEvent(string $event, $table = ':any'): ?callable
+    public function getEvent(string $event, string|Raw $table = ':any'): ?callable
     {
         return $this->connection->getEventHandler()->getEvent($event, $table);
     }
 
-    /**
-     * @param string     $event
-     * @param string|Raw $table
-     * @param Closure    $action
-     *
-     * @return void
-     */
-    public function registerEvent($event, $table, Closure $action): void
+    public function registerEvent(string $event, string|Raw $table, Closure $action): void
     {
         $table = $table ?: ':any';
 
@@ -1631,13 +1275,7 @@ class QueryBuilderHandler implements HasConnection
         $this->connection->getEventHandler()->registerEvent($event, $table, $action);
     }
 
-    /**
-     * @param string     $event
-     * @param string|Raw $table
-     *
-     * @return void
-     */
-    public function removeEvent(string $event, $table = ':any')
+    public function removeEvent(string $event, string|Raw $table = ':any'): void
     {
         if (':any' != $table) {
             $table = $this->addTablePrefix($table, false);
@@ -1646,12 +1284,7 @@ class QueryBuilderHandler implements HasConnection
         $this->connection->getEventHandler()->removeEvent($event, $table);
     }
 
-    /**
-     * @param string $event
-     *
-     * @return mixed
-     */
-    public function fireEvents(string $event)
+    public function fireEvents(string $event): mixed
     {
         $params = func_get_args(); // @todo Replace this with an easier to read alteratnive
         array_unshift($params, $this);
@@ -1662,7 +1295,7 @@ class QueryBuilderHandler implements HasConnection
     /**
      * @return array<string, mixed[]>
      */
-    public function getStatements()
+    public function getStatements(): array
     {
         return $this->statements;
     }
@@ -1670,17 +1303,13 @@ class QueryBuilderHandler implements HasConnection
     /**
      * @return string will return WPDB Fetch mode
      */
-    public function getFetchMode()
+    public function getFetchMode(): string
     {
-        return null !== $this->fetchMode
-            ? $this->fetchMode
-            : \OBJECT;
+        return $this->fetchMode;
     }
 
     /**
      * Returns an NEW instance of the JSON builder populated with the same connection and hydrator details.
-     *
-     * @return JsonQueryBuilder
      */
     public function jsonBuilder(): JsonQueryBuilder
     {

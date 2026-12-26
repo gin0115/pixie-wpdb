@@ -11,20 +11,13 @@ class JsonSelectorHandler implements HasConnection
 {
     use TablePrefixer;
 
-    /**
-     * @var Connection
-     */
-    protected $connection;
-
-    public function __construct(Connection $connection)
-    {
-        $this->connection = $connection;
+    public function __construct(
+        protected Connection $connection,
+    ) {
     }
 
     /**
      * Returns the current connection instance.
-     *
-     * @return Connection
      */
     public function getConnection(): Connection
     {
@@ -34,12 +27,8 @@ class JsonSelectorHandler implements HasConnection
     /**
      * Checks if the passed expression is for JSON
      * this->denotes->json
-     *
-     * @param  string $expression
-     *
-     * @return bool
      */
-    public function isJsonSelector($expression): bool
+    public function isJsonSelector(mixed $expression): bool
     {
         return is_string($expression)
         && 2 <= count(array_diff(explode('->', $expression), ['']));
@@ -47,10 +36,6 @@ class JsonSelectorHandler implements HasConnection
 
     /**
      * Gets the column name form a potential array
-     *
-     * @param  string $expression
-     *
-     * @return string
      *
      * @throws Exception if invalid JSON Selector string passed
      */
@@ -61,8 +46,6 @@ class JsonSelectorHandler implements HasConnection
 
     /**
      * Gets all JSON object keys while removing the column name.
-     *
-     * @param  string $expression
      *
      * @return string[]
      *
@@ -75,10 +58,6 @@ class JsonSelectorHandler implements HasConnection
 
     /**
      * Casts a valid JSON selector to a JsonSelector object.
-     *
-     * @param  string $expression
-     *
-     * @return JsonSelector
      *
      * @throws Exception if invalid JSON Selector string passed
      */

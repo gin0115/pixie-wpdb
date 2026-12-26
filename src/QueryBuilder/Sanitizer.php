@@ -22,13 +22,6 @@ use Pixie\QueryBuilder\Raw;
 class Sanitizer
 {
     /**
-     * The character(s) used to wrap identifiers, e.g. a backtick.
-     *
-     * @var string
-     */
-    protected $sanitizer;
-
-    /**
      * Used to turn Raw values into SQL.
      *
      * @var callable|null
@@ -39,9 +32,10 @@ class Sanitizer
      * @param string        $sanitizer the wrapping character(s); empty string for none
      * @param callable|null $rawParser fn(Raw): string used to stringify Raw values
      */
-    public function __construct(string $sanitizer = '', ?callable $rawParser = null)
-    {
-        $this->sanitizer = $sanitizer;
+    public function __construct(
+        protected string $sanitizer = '',
+        ?callable $rawParser = null,
+    ) {
         $this->rawParser = $rawParser;
     }
 
@@ -53,12 +47,9 @@ class Sanitizer
      * $rawParser callback (so the adapter can stringify them), and Closures are
      * returned as-is for the caller to resolve.
      *
-     * @param string|Raw|Closure $value
      * @param callable|null      $rawParser fn(Raw): string used to stringify Raw values
-     *
-     * @return string|Closure
      */
-    public function wrap($value, ?callable $rawParser = null)
+    public function wrap(string|Raw|Closure $value, ?callable $rawParser = null): string|Closure
     {
         // Raw query: hand to the caller's parser, or cast (Raw has __toString()).
         if ($value instanceof Raw) {
@@ -87,8 +78,6 @@ class Sanitizer
 
     /**
      * The configured sanitizer character(s).
-     *
-     * @return string
      */
     public function getSanitizer(): string
     {

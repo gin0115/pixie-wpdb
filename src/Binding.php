@@ -15,35 +15,15 @@ class Binding
     public const RAW    = ':RAW';
 
     /**
-     * Holds the value to bind with
-     *
-     * @var mixed
-     */
-    protected $value;
-
-    /**
-     * Denotes the type
-     *
-     * @var string|null
-     */
-    protected $type;
-
-    /**
      * Denotes if the field is a RAW value
-     *
-     * @var bool
      */
-    protected $isRaw = false;
+    protected bool $isRaw = false;
 
-    /**
-     * @param mixed       $value
-     * @param string|null $type
-     */
-    public function __construct($value, ?string $type = null)
-    {
+    public function __construct(
+        protected mixed $value,
+        protected ?string $type = null,
+    ) {
         $this->verifyType($type);
-        $this->value = $value;
-        $this->type  = $type;
         if (self::RAW === $type) {
             $this->isRaw = true;
         }
@@ -51,82 +31,54 @@ class Binding
 
     /**
      * Creates a binding for a String
-     *
-     * @param  mixed $value
-     *
-     * @return self
      */
-    public static function asString($value): self
+    public static function asString(mixed $value): self
     {
-        return new Binding($value, self::STRING);
+        return new self($value, self::STRING);
     }
 
     /**
      * Creates a binding for a Float
-     *
-     * @param  mixed $value
-     *
-     * @return self
      */
-    public static function asFloat($value): self
+    public static function asFloat(mixed $value): self
     {
-        return new Binding($value, self::FLOAT);
+        return new self($value, self::FLOAT);
     }
 
     /**
      * Creates a binding for a Int
-     *
-     * @param  mixed $value
-     *
-     * @return self
      */
-    public static function asInt($value): self
+    public static function asInt(mixed $value): self
     {
-        return new Binding($value, self::INT);
+        return new self($value, self::INT);
     }
 
     /**
      * Creates a binding for a Bool
-     *
-     * @param  mixed $value
-     *
-     * @return self
      */
-    public static function asBool($value): self
+    public static function asBool(mixed $value): self
     {
-        return new Binding($value, self::BOOL);
+        return new self($value, self::BOOL);
     }
 
     /**
      * Creates a binding for a JSON
-     *
-     * @param  mixed $value
-     *
-     * @return self
      */
-    public static function asJSON($value): self
+    public static function asJSON(mixed $value): self
     {
-        return new Binding($value, self::JSON);
+        return new self($value, self::JSON);
     }
 
     /**
      * Creates a binding for a Raw
-     *
-     * @param  mixed $value
-     *
-     * @return self
      */
-    public static function asRaw($value): self
+    public static function asRaw(mixed $value): self
     {
-        return new Binding($value, self::RAW);
+        return new self($value, self::RAW);
     }
 
     /**
      * Verifies that the passed type is allowed
-     *
-     * @param  string|null $type
-     *
-     * @return void
      *
      * @throws Exception if not a valid type
      */
@@ -140,8 +92,6 @@ class Binding
 
     /**
      * Checks if we have a type that will bind.
-     *
-     * @return bool
      */
     public function hasTypeDefined(): bool
     {
@@ -150,10 +100,8 @@ class Binding
 
     /**
      * Returns the bindings values
-     *
-     * @return string|int|float|bool|Raw|null
      */
-    public function getValue()
+    public function getValue(): mixed
     {
         return !$this->hasTypeDefined()
             ? new Raw($this->value)
@@ -162,8 +110,6 @@ class Binding
 
     /**
      * Gets the types format Conversion Specifier
-     *
-     * @return string|null
      */
     public function getType(): ?string
     {
@@ -172,8 +118,6 @@ class Binding
 
     /**
      * Get denotes if the field is a RAW value
-     *
-     * @return bool
      */
     public function isRaw(): bool
     {

@@ -66,8 +66,6 @@ trait CombinesQueries
 
     /**
      * Join the results of another query.
-     *
-     * @param string|Raw|Closure $key
      */
     public function joinSub(
         Closure|QueryBuilderHandler|Raw|string $query,
@@ -75,7 +73,7 @@ trait CombinesQueries
         string|Raw|Closure $key,
         ?string $operator = null,
         mixed $value = null,
-        string $type = 'inner',
+        string $type = 'inner'
     ): static {
         return $this->join($this->aliasedSubQuery($query, $as), $key, $operator, $value, $type);
     }
@@ -85,7 +83,7 @@ trait CombinesQueries
         string $as,
         string|Raw|Closure $key,
         ?string $operator = null,
-        mixed $value = null,
+        mixed $value = null
     ): static {
         return $this->joinSub($query, $as, $key, $operator, $value, 'left');
     }
@@ -95,7 +93,7 @@ trait CombinesQueries
         string $as,
         string|Raw|Closure $key,
         ?string $operator = null,
-        mixed $value = null,
+        mixed $value = null
     ): static {
         return $this->joinSub($query, $as, $key, $operator, $value, 'right');
     }

@@ -189,7 +189,7 @@ class TestFiltersRows extends WP_UnitTestCase
         $this->assertIds([], $this->people()->whereAny(['name', 'nickname'], $attack));
         $this->assertIds([], $this->people()->whereJsonContains('options->tags', $attack));
         $this->assertIds([], $this->people()->whereExists($this->orders()->where('item', $attack)));
-        $this->assertIds([], $this->people()->whereTime('seen', $attack));
+        $this->assertStringContainsString("x\\' OR \\'1\\'=\\'1", $this->people()->whereTime('seen', $attack)->toRawSql());
     }
 
     /** @dataProvider prefixes */

@@ -11,18 +11,14 @@ use Pixie\QueryBuilder\QueryBuilderHandler;
  */
 class AliasFacade
 {
-    /**
-     * @var QueryBuilderHandler|null
-     */
-    protected static $queryBuilderInstance;
+    protected static ?QueryBuilderHandler $queryBuilderInstance = null;
 
     /**
-     * @param string  $method
      * @param mixed[] $args
      *
      * @return mixed
      */
-    public static function __callStatic($method, $args)
+    public static function __callStatic(string $method, array $args): mixed
     {
         if (!static::$queryBuilderInstance) {
             static::$queryBuilderInstance = new QueryBuilderHandler();
@@ -36,10 +32,7 @@ class AliasFacade
             : null;
     }
 
-    /**
-     * @param QueryBuilderHandler $queryBuilderInstance
-     */
-    public static function setQueryBuilderInstance($queryBuilderInstance): void
+    public static function setQueryBuilderInstance(?QueryBuilderHandler $queryBuilderInstance): void
     {
         static::$queryBuilderInstance = $queryBuilderInstance;
     }

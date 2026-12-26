@@ -52,7 +52,7 @@ trait FiltersRows
         string|Raw|array $first,
         string|Raw|null $operator,
         string|Raw|null $second,
-        string $joiner,
+        string $joiner
     ): static {
         if (is_array($first)) {
             return $this->whereHandler(static function (QueryBuilderHandler $query) use ($first): void {

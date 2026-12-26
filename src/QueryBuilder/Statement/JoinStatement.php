@@ -16,12 +16,7 @@ namespace Pixie\QueryBuilder\Statement;
 
 class JoinStatement extends Statement
 {
-    /**
-     * @param string $type
-     * @param mixed  $table
-     * @param mixed  $joinBuilder
-     */
-    public function __construct(string $type, $table, $joinBuilder)
+    public function __construct(string $type, mixed $table, mixed $joinBuilder)
     {
         $this->data = [
             'type'        => $type,
@@ -35,18 +30,12 @@ class JoinStatement extends Statement
         return (string) $this->data['type'];
     }
 
-    /**
-     * @return mixed
-     */
-    public function getTable()
+    public function getTable(): mixed
     {
         return $this->data['table'];
     }
 
-    /**
-     * @return mixed
-     */
-    public function getJoinBuilder()
+    public function getJoinBuilder(): mixed
     {
         return $this->data['joinBuilder'];
     }
