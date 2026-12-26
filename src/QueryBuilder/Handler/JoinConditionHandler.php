@@ -85,14 +85,14 @@ class JoinConditionHandler
                 $alias     = $table[1];
             }
 
-            $mainTable  = $this->adapter->stringifyValue($this->adapter->wrapSanitizer($realTable));
-            $aliasTable = $this->adapter->stringifyValue($this->adapter->wrapSanitizer($alias));
+            $mainTable  = $this->adapter->stringifyValue($this->adapter->sanitizer()->wrap($realTable));
+            $aliasTable = $this->adapter->stringifyValue($this->adapter->sanitizer()->wrap($alias));
 
             return $mainTable . ' AS ' . $aliasTable;
         }
 
         return $table instanceof Raw
             ? $this->adapter->parseRaw($table)
-            : (string) $this->adapter->stringifyValue($this->adapter->wrapSanitizer($table));
+            : (string) $this->adapter->stringifyValue($this->adapter->sanitizer()->wrap($table));
     }
 }

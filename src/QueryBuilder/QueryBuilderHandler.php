@@ -10,6 +10,10 @@ use Pixie\HasConnection;
 use Pixie\Hydration\Hydrator;
 use Pixie\JSON\JsonHandler;
 use Pixie\JSON\JsonSelectorHandler;
+use Pixie\QueryBuilder\Concerns\ChangesRows;
+use Pixie\QueryBuilder\Concerns\CombinesQueries;
+use Pixie\QueryBuilder\Concerns\FiltersRows;
+use Pixie\QueryBuilder\Concerns\ReadsResults;
 use Pixie\QueryBuilder\JoinBuilder;
 use Pixie\QueryBuilder\QueryObject;
 use Pixie\QueryBuilder\Raw;
@@ -31,6 +35,10 @@ class QueryBuilderHandler implements HasConnection
      * Provides addTablePrefix() and related table-prefixing helpers.
      */
     use TablePrefixer;
+    use ChangesRows;
+    use CombinesQueries;
+    use FiltersRows;
+    use ReadsResults;
 
     /**
      * @var \Viocon\Container
@@ -1129,14 +1137,13 @@ class QueryBuilderHandler implements HasConnection
      * @param  string            $function
      * @param  string|mixed|null $operator Can be used as value, if 3rd arg not passed
      * @param  mixed|null        $value
+     * @param  string            $joiner
      *
      * @return static
      */
-    protected function whereFunctionCallHandler($key, $function, $operator, $value): self
+    protected function whereFunctionCallHandler($key, $function, $operator, $value, string $joiner = 'AND'): self
     {
-        $key = \sprintf('%s(%s)', $function, $this->addTablePrefix($key));
-
-        return $this->where($key, $operator, $value);
+        return $this->whereHandler(\sprintf('%s(%s)', $function, $this->columnSql($key)), $operator, $value, $joiner);
     }
 
     /**
@@ -1260,16 +1267,12 @@ class QueryBuilderHandler implements HasConnection
      */
     protected function whereNullHandler($key, string $prefix = '', $operator = ''): self
     {
-        $prefix = 0 === mb_strlen($prefix) ? '' : " {$prefix}";
-
-        if ($key instanceof Raw) {
-            $key = $this->adapterInstance->parseRaw($key);
-        }
-
-        $key = $this->addTablePrefix($key);
         if ($key instanceof Closure) {
             throw new Exception('Key used for whereNull condition must be a string or raw exrpession.', 1);
         }
+
+        $prefix = 0 === mb_strlen($prefix) ? '' : " {$prefix}";
+        $key    = $this->columnSql($key);
 
         return $this->{$operator . 'Where'}($this->raw("{$key} IS{$prefix} NULL"));
     }
@@ -1530,18 +1533,54 @@ class QueryBuilderHandler implements HasConnection
      */
     protected function whereHandler($key, $operator = null, $value = null, $joiner = 'AND')
     {
-        $key = $this->addTablePrefix($key);
-        if ($key instanceof Raw) {
-            $key = $this->adapterInstance->parseRaw($key);
-        }
-
-        if ($this->jsonHandler->isJsonSelector($key)) {
-            $key = $this->jsonHandler->extractAndUnquoteFromJsonSelector($key);
-        }
-
-        $this->statements['wheres'][] = new CriteriaStatement($key, $operator, $value, $joiner);
+        $this->statements['wheres'][] = $this->criteria($key, $operator, $value, $joiner);
 
         return $this;
+    }
+
+    /**
+     * Creates a condition, using IS NULL and IS NOT NULL to compare with null.
+     *
+     * @param string|Raw|Closure $key
+     * @param string|null        $operator
+     * @param mixed|null         $value
+     * @param string             $joiner
+     *
+     * @return CriteriaStatement
+     */
+    protected function criteria($key, $operator, $value, string $joiner): CriteriaStatement
+    {
+        if (!$key instanceof Closure) {
+            $key = $this->columnSql($key);
+        }
+
+        $nullCheck = match (null === $value ? strtoupper((string) $operator) : '') {
+            '=', 'IS'            => ' IS NULL',
+            '!=', '<>', 'IS NOT' => ' IS NOT NULL',
+            default              => null,
+        };
+
+        return null !== $nullCheck && is_string($key)
+            ? new CriteriaStatement($key . $nullCheck, null, null, $joiner)
+            : new CriteriaStatement($key, $operator, $value, $joiner);
+    }
+
+    /**
+     * The SQL for a column, which can be a name, a JSON selector or a raw expression.
+     *
+     * @param string|Raw $column
+     *
+     * @return string
+     */
+    protected function columnSql($column): string
+    {
+        if ($column instanceof Raw) {
+            return $this->adapterInstance->parseRaw($column);
+        }
+
+        return $this->jsonHandler->isJsonSelector($column)
+            ? $this->jsonHandler->extractAndUnquoteFromJsonSelector($column)
+            : (string) $this->addTablePrefix($column);
     }
 
     /**

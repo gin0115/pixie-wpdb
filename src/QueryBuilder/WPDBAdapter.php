@@ -66,7 +66,7 @@ class WPDBAdapter
     {
         $this->connection       = $connection;
         $this->container        = $this->connection->getContainer();
-        $this->sanitizerHandler = new Sanitizer($this->sanitizer);
+        $this->sanitizerHandler = new Sanitizer($this->sanitizer, [$this, 'parseRaw']);
 
         // Self-contained condition handlers (#31).
         $this->tableConditionHandler  = new TableConditionHandler($this);
@@ -92,6 +92,10 @@ class WPDBAdapter
             $statements['selects'][] = '*';
         }
 
+        if (isset($statements['unions'], $statements['lock'])) {
+            throw new Exception('A union can not be locked.', 6);
+        }
+
         // From (delegated to TableConditionHandler #31)
         $tables = $this->tableConditionHandler->build($statements['tables']);
         // Select (delegated to SelectConditionHandler #31)
@@ -110,7 +114,7 @@ class WPDBAdapter
         $orderBys = '';
         if (isset($statements['orderBys']) && is_array($statements['orderBys'])) {
             foreach ($statements['orderBys'] as $orderBy) {
-                $field = $this->wrapSanitizer($orderBy['field']);
+                $field = $this->sanitizerHandler->wrap($orderBy['field']);
                 if ($field instanceof Closure) {
                     continue;
                 }
@@ -144,9 +148,11 @@ class WPDBAdapter
             $whereCriteria,
             $groupBys,
             $havingCriteria,
+            implode(' ', $statements['unions'] ?? []),
             $orderBys,
             $limit,
             $offset,
+            $statements['lock'] ?? '',
         ];
 
         $sql = $this->concatenateQuery($sqlArray);
@@ -223,7 +229,7 @@ class WPDBAdapter
 
         $sqlArray = [
             $type . ' INTO',
-            $this->wrapSanitizer($table),
+            $this->sanitizerHandler->wrap($table),
             '(' . $this->arrayStr($keys, ',') . ')',
             'VALUES',
             '(' . $this->arrayStr($values, ',') . ')',
@@ -344,12 +350,12 @@ class WPDBAdapter
             }
 
             if ($value instanceof Raw) {
-                $statement .= $this->stringifyValue($this->wrapSanitizer($key)) . '=' . $this->parseRaw($value) . ',';
+                $statement .= $this->stringifyValue($this->sanitizerHandler->wrap($key)) . '=' . $this->parseRaw($value) . ',';
             } elseif ($isBindings) {
-                $statement .= $this->stringifyValue($this->wrapSanitizer($key)) . sprintf('=%s,', $value->getType());
+                $statement .= $this->stringifyValue($this->sanitizerHandler->wrap($key)) . sprintf('=%s,', $value->getType());
                 $bindings[] = $value->getValue();
             } else {
-                $statement .= $this->stringifyValue($this->wrapSanitizer($key)) . sprintf('=%s,', $this->inferType($value));
+                $statement .= $this->stringifyValue($this->sanitizerHandler->wrap($key)) . sprintf('=%s,', $this->inferType($value));
                 $bindings[] = $value;
             }
         }
@@ -390,7 +396,7 @@ class WPDBAdapter
 
         $sqlArray = [
             'UPDATE',
-            $this->wrapSanitizer($table),
+            $this->sanitizerHandler->wrap($table),
             'SET ' . $updateStatement,
             $whereCriteria,
             $limit,
@@ -420,7 +426,7 @@ class WPDBAdapter
 
         $table = end($statements['tables']);
         // Ensure table name is a string
-        $table = $this->stringifyValue($this->wrapSanitizer($table));
+        $table = $this->stringifyValue($this->sanitizerHandler->wrap($table));
         if (null === $table) {
             throw new Exception('Table must be a valid string.', 5);
         }
@@ -594,6 +600,7 @@ class WPDBAdapter
 
                 switch ($statement['operator']) {
                     case 'BETWEEN':
+                    case 'NOT BETWEEN':
                         $range = [];
                         foreach ($value as $limit) {
                             if ($this->getValue($limit) instanceof Raw) {
@@ -635,7 +642,7 @@ class WPDBAdapter
                 if (!$bindValues) {
                     // Specially for joins
                     // We are not binding values, lets sanitize then
-                    $value = $this->stringifyValue($this->wrapSanitizer($value)) ?? '';
+                    $value = $this->stringifyValue($this->sanitizerHandler->wrap($value)) ?? '';
                     $criteria .= $statement['joiner'] . ' ' . $key . ' ' . $statement['operator'] . ' ' . $value . ' ';
                 } else {
                     // For wheres
@@ -676,18 +683,11 @@ class WPDBAdapter
     }
 
     /**
-     * Wrap values with adapter's sanitizer like, '`'
-     *
-     * The wrapping logic now lives in the self-contained Sanitizer class (#48);
-     * this method is retained as a backwards-compatible delegating wrapper.
-     *
-     * @param string|Raw|Closure $value
-     *
-     * @return string|Closure
+     * The sanitiser for table and column names.
      */
-    public function wrapSanitizer($value)
+    public function sanitizer(): Sanitizer
     {
-        return $this->sanitizerHandler->wrap($value, [$this, 'parseRaw']);
+        return $this->sanitizerHandler;
     }
 
     /**

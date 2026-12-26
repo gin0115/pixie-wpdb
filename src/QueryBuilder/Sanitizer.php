@@ -7,8 +7,7 @@ declare(strict_types=1);
  *
  * Relocated out of WPDBAdapter so the wrapping of identifiers with the
  * adapter's sanitizer character (e.g. backticks) is independent of the adapter
- * itself. WPDBAdapter::wrapSanitizer() remains as a backwards-compatible
- * delegating wrapper around this class.
+ * itself.
  *
  * @since  0.2.0
  *
@@ -30,11 +29,20 @@ class Sanitizer
     protected $sanitizer;
 
     /**
-     * @param string $sanitizer the wrapping character(s); empty string for none
+     * Used to turn Raw values into SQL.
+     *
+     * @var callable|null
      */
-    public function __construct(string $sanitizer = '')
+    protected $rawParser;
+
+    /**
+     * @param string        $sanitizer the wrapping character(s); empty string for none
+     * @param callable|null $rawParser fn(Raw): string used to stringify Raw values
+     */
+    public function __construct(string $sanitizer = '', ?callable $rawParser = null)
     {
         $this->sanitizer = $sanitizer;
+        $this->rawParser = $rawParser;
     }
 
     /**
@@ -54,6 +62,8 @@ class Sanitizer
     {
         // Raw query: hand to the caller's parser, or cast (Raw has __toString()).
         if ($value instanceof Raw) {
+            $rawParser ??= $this->rawParser;
+
             return null !== $rawParser ? $rawParser($value) : (string) $value;
         }
 

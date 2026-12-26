@@ -2,8 +2,6 @@
 
 namespace Pixie\QueryBuilder;
 
-use Pixie\QueryBuilder\Statement\CriteriaStatement;
-
 class NestedCriteria extends QueryBuilderHandler
 {
     /**
@@ -16,9 +14,16 @@ class NestedCriteria extends QueryBuilderHandler
      */
     protected function whereHandler($key, $operator = null, $value = null, $joiner = 'AND')
     {
-        $key                            = $this->addTablePrefix($key);
-        $this->statements['criteria'][] = new CriteriaStatement($key, $operator, $value, $joiner);
+        $this->statements['criteria'][] = $this->criteria($key, $operator, $value, $joiner);
 
         return $this;
+    }
+
+    /**
+     * Sub queries need their own WHERE, not nested criteria.
+     */
+    protected function subQueryBuilder(): QueryBuilderHandler
+    {
+        return new QueryBuilderHandler($this->connection);
     }
 }
