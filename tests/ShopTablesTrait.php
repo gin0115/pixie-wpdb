@@ -22,24 +22,46 @@ trait ShopTablesTrait
     /** The prefix the builder is using, null for none. */
     private ?string $prefix = null;
 
+    /**
+     * Real tables, as MySQL can not use a temporary table twice in one query.
+     */
+    public static function wpSetUpBeforeClass(): void
+    {
+        global $wpdb;
+        $wpdb->query('CREATE TABLE IF NOT EXISTS shop_people (
+            id int unsigned NOT NULL auto_increment,
+            name varchar(100) NULL,
+            nickname varchar(100) NULL,
+            visits int NOT NULL DEFAULT 0,
+            balance decimal(10,2) NOT NULL DEFAULT 0,
+            seen datetime NULL,
+            options longtext NULL,
+            PRIMARY KEY (id)
+        )');
+        $wpdb->query('CREATE TABLE IF NOT EXISTS shop_orders (
+            id int unsigned NOT NULL auto_increment,
+            person_id int unsigned NOT NULL,
+            item varchar(100) NULL,
+            price int NOT NULL DEFAULT 0,
+            cost int NOT NULL DEFAULT 0,
+            PRIMARY KEY (id)
+        )');
+    }
+
+    public static function wpTearDownAfterClass(): void
+    {
+        global $wpdb;
+        $wpdb->query('DROP TABLE IF EXISTS shop_people, shop_orders');
+    }
+
     public function setUp(): void
     {
         parent::setUp();
         global $wpdb;
         $this->db     = $wpdb;
         $this->prefix = null;
-
-        foreach (
-            [
-            'shop_people' => 'id int unsigned NOT NULL auto_increment, name varchar(100) NULL, nickname varchar(100) NULL,
-                visits int NOT NULL DEFAULT 0, balance decimal(10,2) NOT NULL DEFAULT 0, seen datetime NULL, options longtext NULL, PRIMARY KEY (id)',
-            'shop_orders' => 'id int unsigned NOT NULL auto_increment, person_id int unsigned NOT NULL, item varchar(100) NULL,
-                price int NOT NULL DEFAULT 0, cost int NOT NULL DEFAULT 0, PRIMARY KEY (id)',
-            ] as $table => $columns
-        ) {
-            $this->db->query("CREATE TABLE IF NOT EXISTS {$table} ({$columns})");
-            $this->db->query("TRUNCATE TABLE {$table}");
-        }
+        $this->db->query('DELETE FROM shop_people');
+        $this->db->query('DELETE FROM shop_orders');
 
         $this->insert('shop_people', ['id', 'name', 'nickname', 'visits', 'balance', 'seen', 'options'], [
             [1, 'Ann', 'Ann', 5, '10.50', '2024-01-10 09:00:00', '{"tags":["red","blue"],"size":{"w":1,"h":2}}'],
