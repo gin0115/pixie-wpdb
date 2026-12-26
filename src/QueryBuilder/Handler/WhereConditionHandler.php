@@ -52,8 +52,9 @@ class WhereConditionHandler
             }
         }
 
-        // Remove any multiple whitespace.
-        $criteria = (string) preg_replace('!\s+!', ' ', $criteria);
+        // Remove any multiple whitespace, leaving quoted values as they are.
+        $quoted   = '\'(?:[^\'\\\\]++|\\\\.)*+\'|"(?:[^"\\\\]++|\\\\.)*+"';
+        $criteria = preg_replace('/(?:' . $quoted . ')(*SKIP)(*FAIL)|\s+/s', ' ', $criteria) ?? $criteria;
 
         return [$criteria, $bindings];
     }

@@ -185,6 +185,7 @@ A few features have been inspired by the [Pecee-pixie](https://github.com/skippe
 
 
 ## Changelog
+* 0.2.2 - Fixes values being bound to the wrong placeholder when `whereNull()`, `whereNotNull()` or a raw condition came before another condition, which could make `update()` and `delete()` change the wrong rows. Raw expressions now keep their operator and value in `having()` and nested conditions, and their bindings in `update()`. Whitespace inside raw values is no longer altered.
 * 0.2.1 - Fixed `delete()` ignoring `limit()` and deleting every matching row. Fixed `joinUsing()`, which joined to the key instead of the table and added the table prefix more than once. Minimum PHP version is now 8.2. Tested against WP 6.9, 7.0, 7.1 & 7.2.
 * 0.2.0 - v0.2 refinements: opt-in throw on WPDB error (`THROW_ON_ERROR`), table aliases via `['table' => 'alias']` for selection and joins, Eloquent-style `when()`, JSON Support Phase 2 (portable `JSON_*` modification expressions + `orderByJson` cast-to-type), sanitiser relocated to a `Sanitizer` class, statements & events as value objects, query builders uncoupled into self-contained condition handlers. Toolchain updated to WordPress 6.9, PHP floor 8.0, PHPUnit ^8||^9, PHPStan ^2. No breaking API changes.
 * 0.0.3 - More improvements to the `updateOrInsert()` method.
