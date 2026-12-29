@@ -225,6 +225,7 @@ A few features have been inspired by the [Pecee-pixie](https://github.com/skippe
 
 
 ## Changelog
+* 1.0.1 - Fixes `null` values in `insert()`, `insertIgnore()`, `replace()`, `update()`, `updateOrInsert()` and `onDuplicateKeyUpdate()`, which created an invalid query and saved nothing. They are now written as `NULL`.
 * 1.0.0 - Adds the missing Laravel query builder methods, listed in [New in v1.0](#new-in-v10). Uses native types throughout. `where()` with a `null` value checks for `NULL`. JSON selectors work in nested conditions, null checks and date conditions. Fixed the static loader, which could not be used without Composer. Removed `WPDBAdapter::wrapSanitizer()`.
 * 0.2.2 - Fixes values being bound to the wrong placeholder when `whereNull()`, `whereNotNull()` or a raw condition came before another condition, which could make `update()` and `delete()` change the wrong rows. Raw expressions now keep their operator and value in `having()` and nested conditions, and their bindings in `update()`. Whitespace inside raw values is no longer altered.
 * 0.2.1 - Fixed `delete()` ignoring `limit()` and deleting every matching row. Fixed `joinUsing()`, which joined to the key instead of the table and added the table prefix more than once. Minimum PHP version is now 8.2. Tested against WP 6.9, 7.0, 7.1 & 7.2.
