@@ -195,6 +195,9 @@ class WPDBAdapter
             } elseif ($isBindings) {
                 $values[]   =  $value->getType();
                 $bindings[] = $value->getValue();
+            } elseif (null === $value) {
+                // Null has no placeholder.
+                $values[] = 'NULL';
             } else {
                 $values[]   =  $this->inferType($value);
                 $bindings[] = $value;
@@ -324,6 +327,9 @@ class WPDBAdapter
             } elseif ($isBindings) {
                 $statement .= $this->stringifyValue($this->sanitizerHandler->wrap($key)) . sprintf('=%s,', $value->getType());
                 $bindings[] = $value->getValue();
+            } elseif (null === $value) {
+                // Null has no placeholder.
+                $statement .= $this->stringifyValue($this->sanitizerHandler->wrap($key)) . '=NULL,';
             } else {
                 $statement .= $this->stringifyValue($this->sanitizerHandler->wrap($key)) . sprintf('=%s,', $this->inferType($value));
                 $bindings[] = $value;
